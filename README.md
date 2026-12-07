@@ -1,6 +1,6 @@
 # MAS Workflow-Projekt (WiSe 2026/27) – Team 14: Greifwerk GmbH
 
-Dieses gemeinsame Git-Repository dient der versionierten Zusammenarbeit, Sicherung gemeinsamer Projektstände und technischen Integration aller Artefakte (BPMN-Prozessmodelle, Camunda-Formulare, JavaScript-Skripte und UiPath-RPA-Bots) für das Workflow-Projekt der **Greifwerk GmbH** (Nachrüstung kollaborativer Roboterzellen zum Kauf oder zur Miete).
+Dieses gemeinsame Git-Repository dient der Zusammenarbeit, Sicherung gemeinsamer Projektstände und technischen Integration aller Artefakte (BPMN-Prozessmodelle, Camunda-Formulare, JavaScript-Skripte und UiPath-RPA-Bots) für das Workflow-Projekt der **Greifwerk GmbH** (Nachrüstung kollaborativer Roboterzellen zum Kauf oder zur Miete).
 
 ---
 
@@ -26,7 +26,7 @@ Da kein zentraler Hochschul-Deployment-Server zur Verfügung steht, entwickelt u
 
 Alle für die gemeinsame Weiterentwicklung und Integration relevanten Dateien werden ausschließlich in den folgenden Verzeichnissen abgelegt:
 
-```text
+```
 /
 ├── bpmn/                  # Ausführbare BPMN-2.0-Prozessmodelle (.bpmn)
 ├── forms/                 # Camunda-Formulare (.form) für Start-Events und User Tasks
