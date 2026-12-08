@@ -115,3 +115,27 @@ Spätestens vor **Sprintwechseln**, **Integrationsprüfungen** und **Abgaben** w
 | Heldine Nitepop Djeazet | Kommunikationsverantwortliche | Recruiting (`PersonalGewinnen` & `Onboarding`), Git & Bots |
 | Tobias Meyer | Qualitätsverantwortlicher | Wertschöpfung (`ZelleEinrichten` & `InbetriebnahmeBeimKunden`), Integrationstests |
 | Luong Duc Phi Le | Dokumentations- und Medienverantwortlicher | Service (`StoerungBearbeiten`) |
+
+---
+
+## 7. REST-Aufrufe aus JavaScript-Tasks (Beispiel & Vorgehen aus AP-29)
+
+Für die Anbindung externer REST-Dienste (*openrouteservice*, *GitHub REST-API*, *Slack Web API*) nutzt Team 14 **Script Tasks** (`scriptFormat="javascript"`), die über Javas Standardbibliothek (`java.net.URL` und `java.io.BufferedReader`) HTTP-Anfragen ausführen und die JSON-Antwort in Prozessvariablen speichern.
+
+### Referenzbeispiel im Repository
+* **Prozessmodell:** `bpmn/RestAufrufBeispiel.bpmn` (Prozess-ID: `RestAufrufBeispiel`)
+* **Externe Test-API:** Öffentlich zugängliche GitHub REST-API (`https://github.com<repoOwner>`)
+
+### Vorgehen für lokalen Start, Deployment und Test
+1. **Camunda Platform Run starten:**
+   * Lokale Engine im Camunda-Run-Ordner über `start.bat` (Windows) bzw. `./start.sh` (macOS/Linux) starten (`http://localhost:8080/camunda/`).
+2. **Prozessmodell deployen:**
+   * `bpmn/RestAufrufBeispiel.bpmn` im **Camunda Modeler** öffnen und über das Raketen-Symbol (**Deploy**) auf `http://localhost:8080/engine-rest` hochladen.
+3. **Instanz in der Tasklist starten:**
+   * Im Browser `http://localhost:8080/camunda/app/tasklist/` öffnen (`demo` / `demo`) und über **Start process** den Prozess **„AP-29 REST-Aufruf Beispiel“** mit einem GitHub-Benutzernamen (z. B. `camunda`) starten.
+4. **Prozessvariablen kontrollieren:**
+   * Der Script Task sendet einen `GET`-Request, parst die JSON-Antwort per `JSON.parse(...)` und schreibt die Werte in die Prozessvariablen `restStatusCode` (`200`), `githubName` und `publicReposCount`.
+   * Diese Werte sind direkt im anschließenden User Task **„REST-Antwort prüfen“** sowie im **Camunda Cockpit** (`http://localhost:8080/camunda/app/cockpit/`) unter *Process Variables* sichtbar.
+Verwende Code mit Vorsicht.
+KI-Antworten können Fehler enthalten. Weitere Informationen
+
