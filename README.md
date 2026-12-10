@@ -1,4 +1,4 @@
-<img width="1917" height="861" alt="image" src="https://github.com/user-attachments/assets/5d3d1326-cc27-4fba-93e5-924572f98345" /># MAS Workflow-Projekt (WiSe 2026/27) – Team 14: Greifwerk GmbH
+# MAS Workflow-Projekt (WiSe 2026/27) – Team 14: Greifwerk GmbH
 
 Dieses gemeinsame Git-Repository dient der Zusammenarbeit, Sicherung gemeinsamer Projektstände und technischen Integration aller Artefakte (BPMN-Prozessmodelle, Camunda-Formulare, JavaScript-Skripte und UiPath-RPA-Bots) für das Workflow-Projekt der **Greifwerk GmbH** (Nachrüstung kollaborativer Roboterzellen zum Kauf oder zur Miete).
 
