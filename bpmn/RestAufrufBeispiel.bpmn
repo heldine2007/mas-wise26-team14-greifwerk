@@ -10,34 +10,9 @@
       <bpmn:outgoing>Flow_0ndyeyp</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="Flow_0ndyeyp" sourceRef="StartEvent_1" targetRef="Activity_1xh0avb" />
-    <bpmn:scriptTask id="Activity_1xh0avb" name="GitHub-Daten per REST abrufen" scriptFormat="javascript">
+    <bpmn:scriptTask id="Activity_1xh0avb" name="GitHub-Daten per REST abrufen" scriptFormat="javascript" camunda:resource="deployment://restBeispielGitHub.js">
       <bpmn:incoming>Flow_0ndyeyp</bpmn:incoming>
       <bpmn:outgoing>Flow_0gsc67r</bpmn:outgoing>
-      <bpmn:script>var URL = Java.type("java.net.URL");
-var BufferedReader = Java.type("java.io.BufferedReader");
-var InputStreamReader = Java.type("java.io.InputStreamReader");
-var StandardCharsets = Java.type("java.nio.charset.StandardCharsets");
-
-var repoOwner = execution.getVariable("repoOwner") || "camunda";
-var host = "api" + "." + "github" + "." + "com";
-var pfad = "/users/" + encodeURIComponent(repoOwner.trim());
-var url = new URL("https://" + host + pfad);
-
-var conn = url.openConnection();
-conn.setRequestMethod("GET");
-conn.setRequestProperty("Accept", "application/vnd.github+json");
-conn.setRequestProperty("User-Agent", "Camunda-Run-Team14-Test");
-
-var statusCode = conn.getResponseCode();
-var reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-var line, responseBody = "";
-while ((line = reader.readLine()) !== null) { responseBody += line; }
-reader.close();
-
-var jsonBody = JSON.parse(responseBody);
-execution.setVariable("restStatusCode", statusCode);
-execution.setVariable("githubName", jsonBody.name || jsonBody.login || "Unbekannt");
-execution.setVariable("publicReposCount", jsonBody.public_repos || 0);</bpmn:script>
     </bpmn:scriptTask>
     <bpmn:sequenceFlow id="Flow_0gsc67r" sourceRef="Activity_1xh0avb" targetRef="Activity_0zopv3b" />
     <bpmn:userTask id="Activity_0zopv3b" name="REST-Antwort prüfen" camunda:assignee="demo">
