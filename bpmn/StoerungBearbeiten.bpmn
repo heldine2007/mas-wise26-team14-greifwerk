@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_StoerungBearbeiten" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Service">
+    <bpmn:participant id="Participant_Kunde" name="Kunde" />
+    <bpmn:participant id="Participant_Greifwerk" name="Greifwerk GmbH" processRef="StoerungBearbeiten" />
+    <bpmn:participant id="Participant_Lieferant" name="Lieferant" />
+    <bpmn:messageFlow id="MessageFlow_Stoerungsmeldung" name="Störungsmeldung" sourceRef="Participant_Kunde" targetRef="Participant_Greifwerk" />
+    <bpmn:messageFlow id="MessageFlow_Loesung" name="Lösung per E-Mail" sourceRef="SendTask_LoesungSenden" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MessageFlow_Rechnung" name="Rechnung" sourceRef="UserTask_EinsatzAbrechnen" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MessageFlow_Bestellung" name="Bestellung" sourceRef="ServiceTask_ErsatzteilBestellen" targetRef="Participant_Lieferant" />
+    <bpmn:messageFlow id="MessageFlow_Lieferung" name="Lieferung" sourceRef="Participant_Lieferant" targetRef="UserTask_WareneingangBestaetigen" />
+  </bpmn:collaboration>
+  <bpmn:process id="StoerungBearbeiten" name="Störung bearbeiten" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Prozess Service der Greifwerk GmbH (Team 14, AP-19). Startformular „Störungsmeldung“, REST-Anbindung Slack, RPA-Bot Ersatzteilbestellung, E-Mail an den Kunden.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_Service">
+      <bpmn:lane id="Lane_Serviceleitung" name="Serviceleitung">
+        <bpmn:flowNodeRef>StartEvent_StoerungGemeldet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ScriptTask_BereitschaftAlarmieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_EinsatzberichtPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_LoesungSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_VertragGedeckt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AbrechnungZusammenfuehren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_EinsatzAbgeschlossen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Servicetechniker" name="Servicetechniker">
+        <bpmn:flowNodeRef>UserTask_StoerungAnalysieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ErsatzteilNoetig</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ErsatzteilZusammenfuehren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_StoerungBeheben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ScriptTask_LoesungMelden</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Buchhaltung" name="Buchhaltung">
+        <bpmn:flowNodeRef>UserTask_EinsatzAbrechnen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Einkauf" name="Einkauf">
+        <bpmn:flowNodeRef>ServiceTask_ErsatzteilBestellen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_WareneingangBestaetigen</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_StoerungGemeldet" name="Störung gemeldet" camunda:formRef="Stoerung_Start" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Startformular „Störungsmeldung“. Die Serviceleitung erfasst die Meldung des Kunden aus Hotline oder E-Mail.</bpmn:documentation>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:scriptTask id="ScriptTask_BereitschaftAlarmieren" name="Bereitschaft per Slack alarmieren" scriptFormat="javascript">
+      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Postet die Störung in den Kanal der Bereitschaft und speichert slackKanal, slackTs und slackLink.</bpmn:documentation>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+      <bpmn:script>// Aufgabe 3: REST-Aufruf an die Slack-API (chat.postMessage) in den Kanal der Bereitschaft.
+// Eingabe: firmenName, seriennummer, stoerungsArt, produktionSteht, beschreibung
+// Ergebnis: slackKanal, slackTs (Zeitstempel der Nachricht), slackLink (Link fuer die Ferndiagnose)</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="UserTask_StoerungAnalysieren" name="Störung aus der Ferne analysieren" camunda:candidateGroups="servicetechniker" camunda:formRef="Stoerung_StoerungAusDerFerneAnalysieren" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Per Fernzugriff auf die Robotersteuerung die Ursache der Störung ermitteln. Ursache und Diagnose eintragen und angeben, ob ein Ersatzteil nötig ist; dann Teilenummer und Menge eintragen. Die Alarmmeldung in Slack ist verlinkt.</bpmn:documentation>
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ErsatzteilNoetig" name="Ersatzteil nötig?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ServiceTask_ErsatzteilBestellen" name="Ersatzteil im Lieferantenportal bestellen" camunda:type="external" camunda:topic="ersatzteilBestellen">
+      <bpmn:documentation>RPA-Bot (UiPath) als External Task, Topic ersatzteilBestellen. Der Bot meldet sich im Lieferantenportal an, bestellt teilenummer und menge und gibt bestellNummer und liefertermin zurück.</bpmn:documentation>
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="UserTask_WareneingangBestaetigen" name="Wareneingang bestätigen" camunda:candidateGroups="einkauf" camunda:formRef="Stoerung_WareneingangBestaetigen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Lieferung des Ersatzteils mit Bestellnummer und Menge abgleichen und das Datum des Wareneingangs eintragen. Danach liegt das Teil für den Servicetechniker bereit.</bpmn:documentation>
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ErsatzteilZusammenfuehren">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_StoerungBeheben" name="Störung beheben" camunda:candidateGroups="servicetechniker" camunda:formRef="Stoerung_StoerungBeheben" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Störung per Fernwartung oder beim Kunden vor Ort beheben, bei Bedarf mit dem Ersatzteil. Danach Art der Behebung, Maßnahme, Arbeitszeit und Datum eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:scriptTask id="ScriptTask_LoesungMelden" name="Lösung im Slack-Thread melden" scriptFormat="javascript">
+      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Antwortet im Thread der Alarmmeldung (slackTs) mit der Maßnahme.</bpmn:documentation>
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:script>// Aufgabe 3: REST-Aufruf an die Slack-API (chat.postMessage mit thread_ts = slackTs).
+// Eingabe: slackKanal, slackTs, behebungsArt, massnahme
+// Ergebnis: Antwort im Thread der Alarmmeldung, die Bereitschaft sieht den Fall als erledigt</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="UserTask_EinsatzberichtPruefen" name="Einsatzbericht prüfen" camunda:candidateGroups="serviceleitung" camunda:formRef="Stoerung_EinsatzberichtPruefen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Einsatzbericht auf Vollständigkeit prüfen und entscheiden, ob der Vertrag den Einsatz deckt. Miete und Wartungsvertrag decken Verschleiß, defekte Bauteile und Programmfehler; Bedienfehler, äußere Einwirkung und Einsätze nach Ablauf des Wartungsvertrags sind nicht gedeckt.</bpmn:documentation>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="SendTask_LoesungSenden" name="Lösung an den Kunden senden" camunda:type="external" camunda:topic="sendEmail">
+      <bpmn:documentation>E-Mail-Task (External, Topic sendEmail). Der Execution Listener setzt to, subject und mailText mit Maßnahme und Hinweis zu den Kosten.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">var gedeckt = execution.getVariable("durchVertragGedeckt");
+var seriennummer = execution.getVariable("seriennummer");
+var mailText = "Guten Tag,\n\n"
+  + "die Störung an Ihrer Roboterzelle " + seriennummer + " ist behoben.\n\n"
+  + "Durchgeführte Maßnahme\n" + execution.getVariable("massnahme") + "\n\n"
+  + (gedeckt ? "Der Einsatz ist durch Ihren Vertrag gedeckt.\n\n"
+             : "Der Einsatz ist nicht durch Ihren Vertrag gedeckt. Die Rechnung erhalten Sie gesondert.\n\n")
+  + "Mit freundlichen Grüßen\nService der Greifwerk GmbH";
+execution.setVariable("to", execution.getVariable("kundenEmail"));
+execution.setVariable("subject", "Störung an Roboterzelle " + seriennummer + " behoben");
+execution.setVariable("mailText", mailText);</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="Gateway_VertragGedeckt" name="Einsatz durch Vertrag gedeckt?">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_EinsatzAbrechnen" name="Einsatz abrechnen" camunda:candidateGroups="buchhaltung" camunda:formRef="Stoerung_EinsatzAbrechnen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Rechnung nach Aufwand erstellen (Arbeitszeit, Anfahrt, Ersatzteil) und an den Kunden senden. Rechnungsnummer, Betrag und Datum eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_AbrechnungZusammenfuehren">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_EinsatzAbgeschlossen" name="Einsatz abgeschlossen">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_StoerungGemeldet" targetRef="ScriptTask_BereitschaftAlarmieren" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="ScriptTask_BereitschaftAlarmieren" targetRef="UserTask_StoerungAnalysieren" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="UserTask_StoerungAnalysieren" targetRef="Gateway_ErsatzteilNoetig" />
+    <bpmn:sequenceFlow id="Flow_04" name="ja" sourceRef="Gateway_ErsatzteilNoetig" targetRef="ServiceTask_ErsatzteilBestellen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${ersatzteilNoetig == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_05" name="nein" sourceRef="Gateway_ErsatzteilNoetig" targetRef="Gateway_ErsatzteilZusammenfuehren">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${ersatzteilNoetig != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="ServiceTask_ErsatzteilBestellen" targetRef="UserTask_WareneingangBestaetigen" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="UserTask_WareneingangBestaetigen" targetRef="Gateway_ErsatzteilZusammenfuehren" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Gateway_ErsatzteilZusammenfuehren" targetRef="UserTask_StoerungBeheben" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="UserTask_StoerungBeheben" targetRef="ScriptTask_LoesungMelden" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="ScriptTask_LoesungMelden" targetRef="UserTask_EinsatzberichtPruefen" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="UserTask_EinsatzberichtPruefen" targetRef="SendTask_LoesungSenden" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="SendTask_LoesungSenden" targetRef="Gateway_VertragGedeckt" />
+    <bpmn:sequenceFlow id="Flow_13" name="ja" sourceRef="Gateway_VertragGedeckt" targetRef="Gateway_AbrechnungZusammenfuehren">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${durchVertragGedeckt == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_14" name="nein" sourceRef="Gateway_VertragGedeckt" targetRef="UserTask_EinsatzAbrechnen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${durchVertragGedeckt != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="UserTask_EinsatzAbrechnen" targetRef="Gateway_AbrechnungZusammenfuehren" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Gateway_AbrechnungZusammenfuehren" targetRef="EndEvent_EinsatzAbgeschlossen" />
+    <bpmn:textAnnotation id="TextAnnotation_SlackAlarm">
+      <bpmn:text>REST-Aufruf an Slack, Nachricht in den Kanal der Bereitschaft</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_SlackAlarm" associationDirection="None" sourceRef="ScriptTask_BereitschaftAlarmieren" targetRef="TextAnnotation_SlackAlarm" />
+    <bpmn:textAnnotation id="TextAnnotation_SlackThread">
+      <bpmn:text>REST-Aufruf an Slack, Antwort im Thread der Alarmmeldung</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_SlackThread" associationDirection="None" sourceRef="ScriptTask_LoesungMelden" targetRef="TextAnnotation_SlackThread" />
+    <bpmn:textAnnotation id="TextAnnotation_Bot">
+      <bpmn:text>RPA-Bot (UiPath) bestellt im Lieferantenportal</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Bot" associationDirection="None" sourceRef="ServiceTask_ErsatzteilBestellen" targetRef="TextAnnotation_Bot" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Service">
+    <bpmndi:BPMNPlane id="BPMNPlane_Service" bpmnElement="Collaboration_Service">
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="1650" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Greifwerk_di" bpmnElement="Participant_Greifwerk" isHorizontal="true">
+        <dc:Bounds x="150" y="160" width="1650" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Serviceleitung_di" bpmnElement="Lane_Serviceleitung" isHorizontal="true">
+        <dc:Bounds x="180" y="160" width="1620" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Servicetechniker_di" bpmnElement="Lane_Servicetechniker" isHorizontal="true">
+        <dc:Bounds x="180" y="310" width="1620" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Buchhaltung_di" bpmnElement="Lane_Buchhaltung" isHorizontal="true">
+        <dc:Bounds x="180" y="460" width="1620" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Einkauf_di" bpmnElement="Lane_Einkauf" isHorizontal="true">
+        <dc:Bounds x="180" y="590" width="1620" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Lieferant_di" bpmnElement="Participant_Lieferant" isHorizontal="true">
+        <dc:Bounds x="150" y="780" width="1650" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_StoerungGemeldet_di" bpmnElement="StartEvent_StoerungGemeldet">
+        <dc:Bounds x="242" y="217" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="217" y="258" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ScriptTask_BereitschaftAlarmieren_di" bpmnElement="ScriptTask_BereitschaftAlarmieren">
+        <dc:Bounds x="310" y="195" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_StoerungAnalysieren_di" bpmnElement="UserTask_StoerungAnalysieren">
+        <dc:Bounds x="310" y="345" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ErsatzteilNoetig_di" bpmnElement="Gateway_ErsatzteilNoetig" isMarkerVisible="true">
+        <dc:Bounds x="455" y="360" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="326" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_ErsatzteilBestellen_di" bpmnElement="ServiceTask_ErsatzteilBestellen">
+        <dc:Bounds x="510" y="625" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_WareneingangBestaetigen_di" bpmnElement="UserTask_WareneingangBestaetigen">
+        <dc:Bounds x="670" y="625" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ErsatzteilZusammenfuehren_di" bpmnElement="Gateway_ErsatzteilZusammenfuehren" isMarkerVisible="true">
+        <dc:Bounds x="795" y="360" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_StoerungBeheben_di" bpmnElement="UserTask_StoerungBeheben">
+        <dc:Bounds x="870" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ScriptTask_LoesungMelden_di" bpmnElement="ScriptTask_LoesungMelden">
+        <dc:Bounds x="1010" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_EinsatzberichtPruefen_di" bpmnElement="UserTask_EinsatzberichtPruefen">
+        <dc:Bounds x="1150" y="195" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_LoesungSenden_di" bpmnElement="SendTask_LoesungSenden">
+        <dc:Bounds x="1290" y="195" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_VertragGedeckt_di" bpmnElement="Gateway_VertragGedeckt" isMarkerVisible="true">
+        <dc:Bounds x="1415" y="210" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1390" y="176" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_EinsatzAbrechnen_di" bpmnElement="UserTask_EinsatzAbrechnen">
+        <dc:Bounds x="1510" y="485" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AbrechnungZusammenfuehren_di" bpmnElement="Gateway_AbrechnungZusammenfuehren" isMarkerVisible="true">
+        <dc:Bounds x="1655" y="210" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_EinsatzAbgeschlossen_di" bpmnElement="EndEvent_EinsatzAbgeschlossen">
+        <dc:Bounds x="1742" y="217" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1715" y="258" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_SlackAlarm_di" bpmnElement="TextAnnotation_SlackAlarm">
+        <dc:Bounds x="440" y="172" width="190" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_SlackThread_di" bpmnElement="TextAnnotation_SlackThread">
+        <dc:Bounds x="930" y="172" width="190" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_Bot_di" bpmnElement="TextAnnotation_Bot">
+        <dc:Bounds x="520" y="478" width="180" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="278" y="235" />
+        <di:waypoint x="310" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="370" y="275" />
+        <di:waypoint x="370" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="430" y="385" />
+        <di:waypoint x="455" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="480" y="410" />
+        <di:waypoint x="480" y="665" />
+        <di:waypoint x="510" y="665" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="486" y="418" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="505" y="385" />
+        <di:waypoint x="795" y="385" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="513" y="367" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="650" y="665" />
+        <di:waypoint x="670" y="665" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="770" y="665" />
+        <di:waypoint x="820" y="665" />
+        <di:waypoint x="820" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="845" y="385" />
+        <di:waypoint x="870" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="970" y="385" />
+        <di:waypoint x="1010" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1110" y="385" />
+        <di:waypoint x="1200" y="385" />
+        <di:waypoint x="1200" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1250" y="235" />
+        <di:waypoint x="1290" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1390" y="235" />
+        <di:waypoint x="1415" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1465" y="235" />
+        <di:waypoint x="1655" y="235" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1473" y="217" width="16" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1440" y="260" />
+        <di:waypoint x="1440" y="525" />
+        <di:waypoint x="1510" y="525" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1446" y="268" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1610" y="525" />
+        <di:waypoint x="1680" y="525" />
+        <di:waypoint x="1680" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="1705" y="235" />
+        <di:waypoint x="1742" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_SlackAlarm_di" bpmnElement="Association_SlackAlarm">
+        <di:waypoint x="430" y="215" />
+        <di:waypoint x="440" y="192" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_SlackThread_di" bpmnElement="Association_SlackThread">
+        <di:waypoint x="1060" y="345" />
+        <di:waypoint x="1030" y="212" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Bot_di" bpmnElement="Association_Bot">
+        <di:waypoint x="580" y="625" />
+        <di:waypoint x="600" y="518" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Stoerungsmeldung_di" bpmnElement="MessageFlow_Stoerungsmeldung">
+        <di:waypoint x="260" y="100" />
+        <di:waypoint x="260" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="266" y="116" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Loesung_di" bpmnElement="MessageFlow_Loesung">
+        <di:waypoint x="1340" y="195" />
+        <di:waypoint x="1340" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1346" y="116" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Rechnung_di" bpmnElement="MessageFlow_Rechnung">
+        <di:waypoint x="1560" y="485" />
+        <di:waypoint x="1560" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1566" y="116" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Bestellung_di" bpmnElement="MessageFlow_Bestellung">
+        <di:waypoint x="580" y="705" />
+        <di:waypoint x="580" y="780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="586" y="748" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Lieferung_di" bpmnElement="MessageFlow_Lieferung">
+        <di:waypoint x="720" y="780" />
+        <di:waypoint x="720" y="705" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="726" y="748" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

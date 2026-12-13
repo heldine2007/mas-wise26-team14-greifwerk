@@ -1,0 +1,149 @@
+{
+  "components": [
+    {
+      "id": "Text_Hinweis",
+      "type": "text",
+      "text": "Per Fernzugriff auf die Robotersteuerung die Ursache der Störung ermitteln. Ursache und Diagnose eintragen und angeben, ob ein Ersatzteil nötig ist; dann Teilenummer und Menge eintragen. Die Alarmmeldung in Slack ist verlinkt."
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "type": "textfield",
+      "label": "Seriennummer der Roboterzelle",
+      "disabled": true
+    },
+    {
+      "id": "Field_stoerungsArt",
+      "key": "stoerungsArt",
+      "type": "select",
+      "label": "Art der Störung",
+      "values": [
+        {
+          "label": "Zelle steht",
+          "value": "stillstand"
+        },
+        {
+          "label": "Sicherheitsstopp ausgelöst",
+          "value": "sicherheitsstopp"
+        },
+        {
+          "label": "Fehlteile oder Ausschuss",
+          "value": "qualitaet"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_produktionSteht",
+      "key": "produktionSteht",
+      "type": "checkbox",
+      "label": "Produktion steht",
+      "disabled": true
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "type": "textarea",
+      "label": "Beschreibung der Störung",
+      "disabled": true
+    },
+    {
+      "id": "Field_slackLink",
+      "key": "slackLink",
+      "type": "textfield",
+      "label": "Alarmmeldung in Slack",
+      "disabled": true
+    },
+    {
+      "id": "Field_ursache",
+      "key": "ursache",
+      "type": "select",
+      "label": "Ursache",
+      "values": [
+        {
+          "label": "Verschleiß",
+          "value": "verschleiss"
+        },
+        {
+          "label": "Defektes Bauteil",
+          "value": "defekt"
+        },
+        {
+          "label": "Programmfehler",
+          "value": "programmfehler"
+        },
+        {
+          "label": "Bedienfehler",
+          "value": "bedienfehler"
+        },
+        {
+          "label": "Äußere Einwirkung",
+          "value": "einwirkung"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_diagnose",
+      "key": "diagnose",
+      "type": "textarea",
+      "label": "Diagnose",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    },
+    {
+      "id": "Field_ersatzteilNoetig",
+      "key": "ersatzteilNoetig",
+      "type": "checkbox",
+      "label": "Ersatzteil nötig"
+    },
+    {
+      "id": "Field_teilenummer",
+      "key": "teilenummer",
+      "type": "textfield",
+      "label": "Teilenummer",
+      "validate": {
+        "maxLength": 30,
+        "required": true
+      },
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_menge",
+      "key": "menge",
+      "type": "number",
+      "label": "Menge",
+      "decimalDigits": 0,
+      "validate": {
+        "min": 1,
+        "max": 20,
+        "required": true
+      },
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Stoerung_StoerungAusDerFerneAnalysieren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

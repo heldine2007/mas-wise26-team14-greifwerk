@@ -1,0 +1,121 @@
+{
+  "components": [
+    {
+      "id": "Text_Hinweis",
+      "type": "text",
+      "text": "Rechnung nach Aufwand erstellen (Arbeitszeit, Anfahrt, Ersatzteil) und an den Kunden senden. Rechnungsnummer, Betrag und Datum eintragen."
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "type": "number",
+      "label": "Kundennummer",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_behebungsArt",
+      "key": "behebungsArt",
+      "type": "select",
+      "label": "Behoben durch",
+      "values": [
+        {
+          "label": "Fernwartung",
+          "value": "fernwartung"
+        },
+        {
+          "label": "Einsatz vor Ort",
+          "value": "vorOrt"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_behobenAm",
+      "key": "behobenAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Behoben am",
+      "disabled": true
+    },
+    {
+      "id": "Field_massnahme",
+      "key": "massnahme",
+      "type": "textarea",
+      "label": "Durchgeführte Maßnahme",
+      "disabled": true
+    },
+    {
+      "id": "Field_arbeitszeitMinuten",
+      "key": "arbeitszeitMinuten",
+      "type": "number",
+      "label": "Arbeitszeit in Minuten",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_teilenummer",
+      "key": "teilenummer",
+      "type": "textfield",
+      "label": "Teilenummer",
+      "disabled": true,
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_menge",
+      "key": "menge",
+      "type": "number",
+      "label": "Menge",
+      "decimalDigits": 0,
+      "disabled": true,
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_rechnungsNummer",
+      "key": "rechnungsNummer",
+      "type": "textfield",
+      "label": "Rechnungsnummer",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_rechnungsBetrag",
+      "key": "rechnungsBetrag",
+      "type": "number",
+      "label": "Rechnungsbetrag in Euro",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 0
+      }
+    },
+    {
+      "id": "Field_rechnungsDatum",
+      "key": "rechnungsDatum",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Rechnungsdatum",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Stoerung_EinsatzAbrechnen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

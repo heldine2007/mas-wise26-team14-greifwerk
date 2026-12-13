@@ -1,0 +1,136 @@
+{
+  "components": [
+    {
+      "id": "Text_Hinweis",
+      "type": "text",
+      "text": "**Störungsmeldung**\n\nDie Serviceleitung erfasst die Meldung des Kunden aus Hotline oder E-Mail. Mit dem Absenden alarmiert der Workflow die Bereitschaft per Slack."
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "type": "number",
+      "label": "Kundennummer",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 10000,
+        "max": 99999
+      }
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100
+      }
+    },
+    {
+      "id": "Field_kundenEmail",
+      "key": "kundenEmail",
+      "type": "textfield",
+      "label": "E-Mail des Ansprechpartners",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "email"
+      }
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "type": "textfield",
+      "label": "Seriennummer der Roboterzelle",
+      "validate": {
+        "required": true,
+        "minLength": 6,
+        "maxLength": 20
+      },
+      "description": "z. B. GW-2026-0042"
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "type": "select",
+      "label": "Vertragsart",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        },
+        {
+          "label": "Kauf, Wartungsvertrag abgelaufen",
+          "value": "abgelaufen"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_stoerungsArt",
+      "key": "stoerungsArt",
+      "type": "select",
+      "label": "Art der Störung",
+      "values": [
+        {
+          "label": "Zelle steht",
+          "value": "stillstand"
+        },
+        {
+          "label": "Sicherheitsstopp ausgelöst",
+          "value": "sicherheitsstopp"
+        },
+        {
+          "label": "Fehlteile oder Ausschuss",
+          "value": "qualitaet"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_produktionSteht",
+      "key": "produktionSteht",
+      "type": "checkbox",
+      "label": "Produktion steht"
+    },
+    {
+      "id": "Field_gemeldetAm",
+      "key": "gemeldetAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Gemeldet am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "type": "textarea",
+      "label": "Beschreibung der Störung",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Stoerung_Start",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

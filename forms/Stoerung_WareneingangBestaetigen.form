@@ -1,0 +1,60 @@
+{
+  "components": [
+    {
+      "id": "Text_Hinweis",
+      "type": "text",
+      "text": "Lieferung des Ersatzteils mit Bestellnummer und Menge abgleichen und das Datum des Wareneingangs eintragen. Danach liegt das Teil für den Servicetechniker bereit."
+    },
+    {
+      "id": "Field_teilenummer",
+      "key": "teilenummer",
+      "type": "textfield",
+      "label": "Teilenummer",
+      "disabled": true,
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_menge",
+      "key": "menge",
+      "type": "number",
+      "label": "Menge",
+      "decimalDigits": 0,
+      "disabled": true,
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_bestellNummer",
+      "key": "bestellNummer",
+      "type": "textfield",
+      "label": "Bestellnummer im Lieferantenportal",
+      "disabled": true
+    },
+    {
+      "id": "Field_liefertermin",
+      "key": "liefertermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Liefertermin",
+      "disabled": true
+    },
+    {
+      "id": "Field_wareneingangAm",
+      "key": "wareneingangAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wareneingang am",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Stoerung_WareneingangBestaetigen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}
