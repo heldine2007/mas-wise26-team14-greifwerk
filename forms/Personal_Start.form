@@ -1,0 +1,87 @@
+{
+  "components": [
+    {
+      "text": "### Personalbedarf melden\nErfassen Sie hier die Eckdaten für eine neue Stellenbesetzung bei der Greifwerk GmbH.",
+      "type": "text",
+      "id": "Field_Intro_Start"
+    },
+    {
+      "label": "Stellennummer",
+      "type": "number",
+      "id": "Field_stellenId",
+      "key": "stellenId",
+      "validate": { "required": true, "min": 1 }
+    },
+    {
+      "label": "Stellentitel",
+      "type": "textfield",
+      "id": "Field_stellenTitel",
+      "key": "stellenTitel",
+      "validate": { "required": true }
+    },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "Field_abteilung",
+      "key": "abteilung",
+      "validate": { "required": true }
+    },
+    {
+      "values": [
+        { "label": "Vollzeit", "value": "vollzeit" },
+        { "label": "Teilzeit", "value": "teilzeit" },
+        { "label": "Werkstudent", "value": "werkstudent" }
+      ],
+      "label": "Anstellungsart",
+      "type": "select",
+      "id": "Field_anstellungsArt",
+      "key": "anstellungsArt",
+      "validate": { "required": true }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Gewünschtes Eintrittsdatum",
+      "type": "datetime",
+      "id": "Field_eintrittsDatum",
+      "key": "eintrittsDatum",
+      "validate": { "required": true }
+    },
+    {
+      "label": "Erforderliche Qualifikation(en)",
+      "type": "textarea",
+      "id": "Field_qualifikation",
+      "key": "qualifikation",
+      "validate": { "required": true }
+    },
+    {
+      "label": "Aufgabenbeschreibung",
+      "type": "textarea",
+      "id": "Field_aufgabenBeschreibung",
+      "key": "aufgabenBeschreibung",
+      "validate": { "required": true }
+    },
+    {
+      "label": "Dringende Besetzung?",
+      "type": "checkbox",
+      "id": "Field_dringend",
+      "key": "dringend"
+    }
+  ],
+  "type": "default",
+  "id": "Personal_Start",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

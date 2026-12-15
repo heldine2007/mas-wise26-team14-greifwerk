@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "text": "### Arbeitsvertrag erstellen\n**Aufgabe:** Vertragskonditionen prüfen, Arbeitsvertrag für den Bewerber ausstellen und zur Versendung an Personal freigeben.",
+      "type": "text",
+      "id": "Field_Intro_4"
+    },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "F4_1", "key": "bewerberName", "readonly": true },
+    { "label": "E-Mail des Bewerbers", "type": "textfield", "id": "F4_2", "key": "bewerberEmail", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "F4_3", "key": "stellenTitel", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "F4_4", "key": "abteilung", "readonly": true },
+    { "label": "Anstellungsart", "type": "textfield", "id": "F4_5", "key": "anstellungsArt", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F4_6", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Bruttojahresgehalt in Euro", "type": "number", "id": "F4_7", "key": "jahresgehaltEuro", "validate": { "required": true, "min": 1 } },
+    { "label": "Probezeit in Monaten", "type": "number", "id": "F4_8", "key": "probezeitMonate", "validate": { "required": true, "min": 0, "max": 6 } },
+    { "subtype": "date", "dateLabel": "Vertrag erstellt am", "type": "datetime", "id": "F4_9", "key": "vertragErstelltAm", "validate": { "required": true } }
+  ],
+  "type": "default",
+  "id": "Personal_ArbeitsvertragErstellen",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

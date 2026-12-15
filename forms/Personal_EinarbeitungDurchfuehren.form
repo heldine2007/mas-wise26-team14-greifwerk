@@ -1,0 +1,21 @@
+{
+  "components": [
+    {
+      "text": "### Einarbeitung durchführen\n**Aufgabe:** Fachliche Einarbeitung in der zuständigen Fachabteilung durchführen, Fortschritt bewerten und Feedback für die Personalabteilung festhalten.",
+      "type": "text",
+      "id": "Intro_OB_5"
+    },
+    { "label": "Personalnummer", "type": "textfield", "id": "OB5_1", "key": "personalNummer", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB5_2", "key": "bewerberName", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "OB5_3", "key": "stellenTitel", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB5_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Feedback zur Einarbeitung", "type": "textarea", "id": "OB5_5", "key": "einarbeitungFeedback", "validate": { "required": true } },
+    { "label": "Ist die Einarbeitung abgeschlossen?", "type": "checkbox", "id": "OB5_6", "key": "einarbeitungAbgeschlossen" }
+  ],
+  "type": "default",
+  "id": "Personal_EinarbeitungDurchfuehren",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

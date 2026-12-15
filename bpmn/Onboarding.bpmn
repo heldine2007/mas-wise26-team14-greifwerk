@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_14fz6sq" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_0002">
+    <bpmn:participant id="Participant_0paoxig" name="Greifwerk GmbH" processRef="Onboarding" />
+  </bpmn:collaboration>
+  <bpmn:process id="Onboarding" name="Onboarding" isExecutable="true" camunda:historyTimeToLive="30">
+    <bpmn:laneSet id="LaneSet_0jxnm9j">
+      <bpmn:lane id="Lane_1iod705" name="Geschäftsführung">
+        <bpmn:flowNodeRef>Activity_1dcwobq</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_136s2oy" name="Anwendungstechnik">
+        <bpmn:flowNodeRef>Activity_0kqljcr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1ev1yra</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_12k3iz6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_09dpdpv" name="Personal">
+        <bpmn:flowNodeRef>Event_0tl2y58</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1xr8tww</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1x94y5m</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0p8x481</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_0tl2y58" name="Arbeitsvertrag eingegangen">
+      <bpmn:outgoing>Flow_0pt3iof</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0pt3iof" sourceRef="Event_0tl2y58" targetRef="Activity_1x94y5m" />
+    <bpmn:endEvent id="Event_1xr8tww" name="Onboarding abgeschlossen">
+      <bpmn:incoming>Flow_0y2kclh</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1yq8ghq" sourceRef="Activity_1x94y5m" targetRef="Activity_0kqljcr" />
+    <bpmn:userTask id="Activity_1x94y5m" name="Personalakte anlegen" camunda:formRef="Personal_PersonalakteAnlegen" camunda:formRefBinding="latest" camunda:candidateGroups="personal">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_0pt3iof</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yq8ghq</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_0kqljcr" name="Arbeitsplatz einrichten" camunda:formRef="Personal_ArbeitsplatzEinrichten" camunda:formRefBinding="latest" camunda:candidateGroups="anwendungstechnik">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_1yq8ghq</bpmn:incoming>
+      <bpmn:outgoing>Flow_0xt1ovm</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0xt1ovm" sourceRef="Activity_0kqljcr" targetRef="Activity_1ev1yra" />
+    <bpmn:userTask id="Activity_1ev1yra" name="Systemzugänge freischalten" camunda:formRef="Personal_SystemzugaengeFreischalten" camunda:formRefBinding="latest" camunda:candidateGroups="anwendungstechnik">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_0xt1ovm</bpmn:incoming>
+      <bpmn:outgoing>Flow_1szwt4u</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_1szwt4u" sourceRef="Activity_1ev1yra" targetRef="Activity_1dcwobq" />
+    <bpmn:userTask id="Activity_1dcwobq" name="Mitarbeiter begrüßen" camunda:formRef="Personal_MitarbeiterBegruessen" camunda:formRefBinding="latest" camunda:candidateGroups="geschaeftsfuehrung">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_1szwt4u</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ullio8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_12k3iz6" name="Einarbeitung durchführen" camunda:formRef="Personal_EinarbeitungDurchfuehren" camunda:formRefBinding="latest" camunda:candidateGroups="anwendungstechnik">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_1ullio8</bpmn:incoming>
+      <bpmn:outgoing>Flow_0qvv8rk</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_1ullio8" sourceRef="Activity_1dcwobq" targetRef="Activity_12k3iz6" />
+    <bpmn:sequenceFlow id="Flow_0qvv8rk" sourceRef="Activity_12k3iz6" targetRef="Activity_0p8x481" />
+    <bpmn:userTask id="Activity_0p8x481" name="Abschluss der Einarbeitung dokumentieren" camunda:formRef="Personal_AbschlussDerEinarbeitungDokumentieren" camunda:formRefBinding="latest" camunda:candidateGroups="personal">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_0qvv8rk</bpmn:incoming>
+      <bpmn:outgoing>Flow_0y2kclh</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0y2kclh" sourceRef="Activity_0p8x481" targetRef="Event_1xr8tww" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0002">
+      <bpmndi:BPMNShape id="Participant_0paoxig_di" bpmnElement="Participant_0paoxig" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="810" height="480" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_09dpdpv_di" bpmnElement="Lane_09dpdpv" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="780" height="160" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_136s2oy_di" bpmnElement="Lane_136s2oy" isHorizontal="true">
+        <dc:Bounds x="190" y="240" width="780" height="160" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1iod705_di" bpmnElement="Lane_1iod705" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="780" height="160" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_119b8bs_di" bpmnElement="Event_0tl2y58">
+        <dc:Bounds x="242" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="225" y="505" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1xr8tww_di" bpmnElement="Event_1xr8tww">
+        <dc:Bounds x="872" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="853" y="505" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0ej63tq" bpmnElement="Activity_1x94y5m">
+        <dc:Bounds x="320" y="440" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_13nm2nc" bpmnElement="Activity_0kqljcr">
+        <dc:Bounds x="340" y="280" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1f3d7f3" bpmnElement="Activity_1ev1yra">
+        <dc:Bounds x="470" y="280" width="135" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1orqqv8" bpmnElement="Activity_1dcwobq">
+        <dc:Bounds x="480" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1ll52n0" bpmnElement="Activity_12k3iz6">
+        <dc:Bounds x="660" y="270" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1yb1a2c" bpmnElement="Activity_0p8x481">
+        <dc:Bounds x="660" y="440" width="145" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0pt3iof_di" bpmnElement="Flow_0pt3iof">
+        <di:waypoint x="278" y="480" />
+        <di:waypoint x="320" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yq8ghq_di" bpmnElement="Flow_1yq8ghq">
+        <di:waypoint x="380" y="440" />
+        <di:waypoint x="380" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xt1ovm_di" bpmnElement="Flow_0xt1ovm">
+        <di:waypoint x="440" y="320" />
+        <di:waypoint x="470" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1szwt4u_di" bpmnElement="Flow_1szwt4u">
+        <di:waypoint x="530" y="280" />
+        <di:waypoint x="530" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ullio8_di" bpmnElement="Flow_1ullio8">
+        <di:waypoint x="580" y="160" />
+        <di:waypoint x="710" y="160" />
+        <di:waypoint x="710" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0qvv8rk_di" bpmnElement="Flow_0qvv8rk">
+        <di:waypoint x="710" y="350" />
+        <di:waypoint x="710" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y2kclh_di" bpmnElement="Flow_0y2kclh">
+        <di:waypoint x="805" y="480" />
+        <di:waypoint x="872" y="480" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

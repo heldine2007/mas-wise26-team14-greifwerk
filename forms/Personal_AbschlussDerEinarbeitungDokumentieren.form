@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "text": "### Abschluss der Einarbeitung dokumentieren\n**Aufgabe:** Rückmeldung aus der Fachabteilung prüfen, Abschlussdatum eintragen und bestätigen, ob die Einarbeitung bestanden wurde (wird an den Hauptprozess zurückgemeldet).",
+      "type": "text",
+      "id": "Intro_OB_6"
+    },
+    { "label": "Personalnummer", "type": "textfield", "id": "OB6_1", "key": "personalNummer", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB6_2", "key": "bewerberName", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "OB6_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB6_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Feedback zur Einarbeitung", "type": "textarea", "id": "OB6_5", "key": "einarbeitungFeedback", "readonly": true },
+    { "subtype": "date", "dateLabel": "Wann ist die Einarbeitung abgeschlossen worden?", "type": "datetime", "id": "OB6_6", "key": "einarbeitungAbgeschlossenAm", "validate": { "required": true } },
+    { "label": "Ist die Einarbeitung bestanden?", "type": "checkbox", "id": "OB6_7", "key": "einarbeitungBestanden" },
+    { "label": "Notiz zum Abschluss der Einarbeitung", "type": "textarea", "id": "OB6_8", "key": "abschlussNotiz", "validate": { "required": true } }
+  ],
+  "type": "default",
+  "id": "Personal_AbschlussDerEinarbeitungDokumentieren",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

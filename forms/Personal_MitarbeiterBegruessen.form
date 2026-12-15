@@ -1,0 +1,21 @@
+{
+  "components": [
+    {
+      "text": "### Mitarbeiter begrüßen\n**Aufgabe:** Neuen Mitarbeitenden am ersten Arbeitstag persönlich begrüßen, Sicherheits- und Unternehmensunterweisung durchführen und Datum bestätigen.",
+      "type": "text",
+      "id": "Intro_OB_4"
+    },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB4_1", "key": "bewerberName", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "OB4_2", "key": "stellenTitel", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "OB4_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB4_4", "key": "eintrittsDatum", "readonly": true },
+    { "subtype": "date", "dateLabel": "Begrüßung findet statt am", "type": "datetime", "id": "OB4_5", "key": "begruessungAm", "validate": { "required": true } },
+    { "label": "War die Unterweisung erfolgreich?", "type": "checkbox", "id": "OB4_6", "key": "unterweisungErfolgt" }
+  ],
+  "type": "default",
+  "id": "Personal_MitarbeiterBegruessen",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

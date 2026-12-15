@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "text": "### Arbeitsplatz einrichten\n**Aufgabe:** Hardware (Laptop) und Arbeitsplatz für den neuen Mitarbeitenden bereitstellen, Schutzausrüstung prüfen und Inventarnummern dokumentieren.",
+      "type": "text",
+      "id": "Intro_OB_2"
+    },
+    { "label": "Personalnummer", "type": "textfield", "id": "OB2_1", "key": "personalNummer", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB2_2", "key": "bewerberName", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "OB2_3", "key": "stellenTitel", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB2_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Laptop Inventarnummer", "type": "textfield", "id": "OB2_5", "key": "laptopInventarNr", "validate": { "required": true } },
+    { "label": "Arbeitsplatznummer", "type": "textfield", "id": "OB2_6", "key": "arbeitsplatzNr", "validate": { "required": true } },
+    { "label": "Schutzausrüstung bereit?", "type": "checkbox", "id": "OB2_7", "key": "schutzausruestungBereit" }
+  ],
+  "type": "default",
+  "id": "Personal_ArbeitsplatzEinrichten",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

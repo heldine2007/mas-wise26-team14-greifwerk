@@ -1,0 +1,21 @@
+{
+  "components": [
+    {
+      "text": "### Systemzugänge freischalten\n**Aufgabe:** Firmen-E-Mail-Adresse sowie benötigte System- und Projektzugänge für die jeweilige Fachabteilung einrichten und freischalten.",
+      "type": "text",
+      "id": "Intro_OB_3"
+    },
+    { "label": "Personalnummer", "type": "textfield", "id": "OB3_1", "key": "personalNummer", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB3_2", "key": "bewerberName", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "OB3_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB3_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Firmen-E-Mail-Adresse", "type": "textfield", "id": "OB3_5", "key": "firmenEmail", "validate": { "required": true } },
+    { "label": "Sind Systemzugänge aktiv?", "type": "checkbox", "id": "OB3_6", "key": "zugaengeAktiv" }
+  ],
+  "type": "default",
+  "id": "Personal_SystemzugaengeFreischalten",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

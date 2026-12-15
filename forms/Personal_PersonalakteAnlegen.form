@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "text": "### Personalakte anlegen\n**Aufgabe:** Digitale Personalakte für den neuen Mitarbeitenden anlegen, Steuer- und Sozialversicherungsdaten erfassen und Unterweisungen vorbereiten.",
+      "type": "text",
+      "id": "Intro_OB_1"
+    },
+    { "label": "Personalnummer", "type": "textfield", "id": "OB1_1", "key": "personalNummer", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "OB1_2", "key": "bewerberName", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "OB1_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB1_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Steuernummer", "type": "textfield", "id": "OB1_5", "key": "steuerId", "validate": { "required": true } },
+    { "label": "Sozialversicherungsnummer", "type": "textfield", "id": "OB1_6", "key": "sozialversicherungsNr", "validate": { "required": true } },
+    { "label": "Auf Unterweisungen vorbereitet?", "type": "checkbox", "id": "OB1_7", "key": "unterweisungenVorbereitet" }
+  ],
+  "type": "default",
+  "id": "Personal_PersonalakteAnlegen",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

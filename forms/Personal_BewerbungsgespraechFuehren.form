@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "text": "### Bewerbungsgespräch führen\n**Aufgabe:** Bewerbungsgespräch gemeinsam mit Personal durchführen, fachliche Eignung bewerten und entscheiden, ob der Bewerber eingestellt werden soll.",
+      "type": "text",
+      "id": "Field_Intro_3"
+    },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "F3_1", "key": "bewerberName", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "F3_2", "key": "stellenTitel", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "F3_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F3_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Notiz aus der Sichtung", "type": "textarea", "id": "F3_5", "key": "notizPersonal", "readonly": true },
+    { "subtype": "date", "dateLabel": "Gespräch geführt am", "type": "datetime", "id": "F3_6", "key": "gespraechDatum", "validate": { "required": true } },
+    { "label": "Fachliche Bewertung", "type": "textarea", "id": "F3_7", "key": "bewertungFachlich", "validate": { "required": true } },
+    { "label": "Bewerber geeignet? (angehakt = Arbeitsvertrag wird erstellt)", "type": "checkbox", "id": "F3_8", "key": "bewerberGeeignet" }
+  ],
+  "type": "default",
+  "id": "Personal_BewerbungsgespraechFuehren",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

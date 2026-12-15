@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "text": "### Bewerbungsunterlagen prüfen\n**Aufgabe:** Eingegangene Bewerbungsunterlagen sichten, Stammdaten des Bewerbers erfassen und entscheiden, ob der Bewerber in die engere Auswahl für ein Gespräch kommt.",
+      "type": "text",
+      "id": "Field_Intro_2"
+    },
+    { "label": "Stellennummer", "type": "number", "id": "F2_1", "key": "stellenId", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "F2_2", "key": "stellenTitel", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "F2_3", "key": "abteilung", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F2_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Erforderliche Qualifikation(en)", "type": "textarea", "id": "F2_5", "key": "qualifikation", "readonly": true },
+    { "label": "Name des Bewerbers", "type": "textfield", "id": "F2_6", "key": "bewerberName", "validate": { "required": true } },
+    { "label": "E-Mail des Bewerbers", "type": "textfield", "id": "F2_7", "key": "bewerberEmail", "validate": { "required": true } },
+    { "label": "Notiz aus der Sichtung", "type": "textarea", "id": "F2_8", "key": "notizPersonal", "validate": { "required": true } },
+    { "label": "Vorauswahl bestanden? (angehakt = Bewerbungsgespräch findet statt)", "type": "checkbox", "id": "F2_9", "key": "vorauswahlBestanden" }
+  ],
+  "type": "default",
+  "id": "Personal_BewerbungsunterlagenPruefen",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

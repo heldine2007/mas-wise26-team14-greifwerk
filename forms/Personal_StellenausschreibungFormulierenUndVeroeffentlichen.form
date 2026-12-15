@@ -1,0 +1,26 @@
+{
+  "components": [
+    {
+      "text": "### Stellenausschreibung formulieren und veröffentlichen\n**Aufgabe:** Angaben zum Personalbedarf prüfen, Ausschreibungstext formulieren und auf der Website sowie in regionalen Netzwerken veröffentlichen. Danach Veröffentlichungsdatum und Link eintragen.",
+      "type": "text",
+      "id": "Field_Intro_1"
+    },
+    { "label": "Stellennummer", "type": "number", "id": "F1_1", "key": "stellenId", "readonly": true },
+    { "label": "Stellentitel", "type": "textfield", "id": "F1_2", "key": "stellenTitel", "readonly": true },
+    { "label": "Fachabteilung", "type": "textfield", "id": "F1_3", "key": "abteilung", "readonly": true },
+    { "label": "Anstellungsart", "type": "textfield", "id": "F1_4", "key": "anstellungsArt", "readonly": true },
+    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F1_5", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Erforderliche Qualifikation(en)", "type": "textarea", "id": "F1_6", "key": "qualifikation", "readonly": true },
+    { "label": "Aufgabenbeschreibung", "type": "textarea", "id": "F1_7", "key": "aufgabenBeschreibung", "readonly": true },
+    { "label": "Dringende Besetzung?", "type": "checkbox", "id": "F1_8", "key": "dringend", "readonly": true },
+    { "label": "Ausschreibungstext", "type": "textarea", "id": "F1_9", "key": "ausschreibungsText", "validate": { "required": true } },
+    { "subtype": "date", "dateLabel": "Veröffentlicht am", "type": "datetime", "id": "F1_10", "key": "veroeffentlichtAm", "validate": { "required": true } },
+    { "label": "Link zur Stellenanzeige", "type": "textfield", "id": "F1_11", "key": "stellenLink", "validate": { "required": true } }
+  ],
+  "type": "default",
+  "id": "Personal_StellenausschreibungFormulierenUndVeroeffentlichen",
+  "exporter": { "name": "Camunda Modeler", "version": "5.23.0" },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}
