@@ -1,0 +1,140 @@
+{
+  "components": [
+    {
+      "id": "Text_Hinweis",
+      "type": "text",
+      "text": "**Anfrage**\n\nDer Vertrieb erfasst die Anfrage des Kunden. Mit dem Absenden berechnet der Workflow über den Kartendienst die Fahrzeit und die Entfernung zum Einsatzort."
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "type": "number",
+      "label": "Kundennummer",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 10000,
+        "max": 99999
+      }
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100
+      }
+    },
+    {
+      "id": "Field_kundenEmail",
+      "key": "kundenEmail",
+      "type": "textfield",
+      "label": "E-Mail des Ansprechpartners",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "email"
+      }
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "type": "textfield",
+      "label": "Adresse des Einsatzorts",
+      "description": "Straße, PLZ, Ort",
+      "validate": {
+        "required": true,
+        "minLength": 5,
+        "maxLength": 200
+      }
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "type": "select",
+      "label": "Art der Aufgabe",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "type": "select",
+      "label": "Vertragsart",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_vorfuehrungGewuenscht",
+      "key": "vorfuehrungGewuenscht",
+      "type": "checkbox",
+      "label": "Vorführung in der Werkstatt gewünscht"
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "type": "textarea",
+      "label": "Beschreibung der Aufgabe",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Anfrage_Start",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

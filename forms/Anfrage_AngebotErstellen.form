@@ -1,0 +1,119 @@
+{
+  "components": [
+    {
+      "id": "Text_Aufgabe",
+      "type": "text",
+      "text": "**Aufgabe**\n\nAngebot mit Angebotsnummer, Preis und Gültigkeitsdatum erstellen. Bei Miete zusätzlich die Mietdauer eintragen. Die Angaben der Anfrage, die Fahrzeit und das Ergebnis der Machbarkeitsprüfung sind angezeigt."
+    },
+    {
+      "id": "Text_Angaben",
+      "type": "text",
+      "text": "**Angaben aus dem Prozess**"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "type": "select",
+      "label": "Vertragsart",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "disabled": true
+    },
+    {
+      "id": "Field_fahrzeitMinuten",
+      "key": "fahrzeitMinuten",
+      "type": "number",
+      "label": "Fahrzeit zum Kunden in Minuten",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_pruefErgebnis",
+      "key": "pruefErgebnis",
+      "type": "textarea",
+      "label": "Ergebnis der Machbarkeitsprüfung",
+      "disabled": true
+    },
+    {
+      "id": "Text_Eingaben",
+      "type": "text",
+      "text": "**Eingaben**"
+    },
+    {
+      "id": "Field_angebotsNummer",
+      "key": "angebotsNummer",
+      "type": "textfield",
+      "label": "Angebotsnummer",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_angebotsPreis",
+      "key": "angebotsPreis",
+      "type": "number",
+      "label": "Preis in Euro, bei Miete je Monat",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1
+      }
+    },
+    {
+      "id": "Field_mietdauer",
+      "key": "mietdauer",
+      "type": "select",
+      "label": "Mietdauer, nur bei Miete",
+      "values": [
+        {
+          "label": "12 Monate",
+          "value": "monate12"
+        },
+        {
+          "label": "36 Monate",
+          "value": "monate36"
+        }
+      ],
+      "description": "12 Monate oder 36 Monate"
+    },
+    {
+      "id": "Field_gueltigBis",
+      "key": "gueltigBis",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Angebot gültig bis",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Anfrage_AngebotErstellen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

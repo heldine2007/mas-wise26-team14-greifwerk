@@ -1,0 +1,170 @@
+{
+  "components": [
+    {
+      "id": "Text_Aufgabe",
+      "type": "text",
+      "text": "**Aufgabe**\n\nAuftragsnummer und Auftragsdatum eintragen und den Auftrag mit allen Angaben aus Anfrage und Angebot an die Projektleitung übergeben. Die Projektleitung startet damit den Prozess der Wertschöpfung mit dem Startformular „Auftrag“."
+    },
+    {
+      "id": "Text_Angaben",
+      "type": "text",
+      "text": "**Angaben aus dem Prozess**"
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "type": "number",
+      "label": "Kundennummer",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "type": "textfield",
+      "label": "Adresse des Einsatzorts",
+      "disabled": true
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "type": "select",
+      "label": "Art der Aufgabe",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "type": "select",
+      "label": "Vertragsart",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "disabled": true
+    },
+    {
+      "id": "Field_mietdauer",
+      "key": "mietdauer",
+      "type": "select",
+      "label": "Mietdauer, nur bei Miete",
+      "values": [
+        {
+          "label": "12 Monate",
+          "value": "monate12"
+        },
+        {
+          "label": "36 Monate",
+          "value": "monate36"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_angebotsNummer",
+      "key": "angebotsNummer",
+      "type": "textfield",
+      "label": "Angebotsnummer",
+      "disabled": true
+    },
+    {
+      "id": "Field_angebotsPreis",
+      "key": "angebotsPreis",
+      "type": "number",
+      "label": "Preis in Euro, bei Miete je Monat",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "type": "textarea",
+      "label": "Beschreibung der Aufgabe",
+      "disabled": true
+    },
+    {
+      "id": "Field_pruefErgebnis",
+      "key": "pruefErgebnis",
+      "type": "textarea",
+      "label": "Ergebnis der Machbarkeitsprüfung",
+      "disabled": true
+    },
+    {
+      "id": "Text_Eingaben",
+      "type": "text",
+      "text": "**Eingaben**"
+    },
+    {
+      "id": "Field_auftragsNummer",
+      "key": "auftragsNummer",
+      "type": "textfield",
+      "label": "Auftragsnummer",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_auftragsDatum",
+      "key": "auftragsDatum",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Auftrag erteilt am",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Anfrage_AuftragAnDieProjektleitungUebergeben",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

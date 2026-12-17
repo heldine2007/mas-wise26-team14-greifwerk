@@ -1,0 +1,126 @@
+{
+  "components": [
+    {
+      "id": "Text_Aufgabe",
+      "type": "text",
+      "text": "**Aufgabe**\n\nPrüfen, ob sich die Aufgabe des Kunden mit einem Cobot lösen lässt. Fahrzeit und Entfernung zeigen, ob der Einsatzort im Einsatzgebiet liegt. Ergebnis der Machbarkeitsprüfung eintragen und angeben, ob die Automatisierung machbar ist."
+    },
+    {
+      "id": "Text_Angaben",
+      "type": "text",
+      "text": "**Angaben aus dem Prozess**"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "type": "select",
+      "label": "Art der Aufgabe",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "disabled": true
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "type": "textfield",
+      "label": "Adresse des Einsatzorts",
+      "disabled": true
+    },
+    {
+      "id": "Field_fahrzeitMinuten",
+      "key": "fahrzeitMinuten",
+      "type": "number",
+      "label": "Fahrzeit zum Kunden in Minuten",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_entfernungKm",
+      "key": "entfernungKm",
+      "type": "number",
+      "label": "Entfernung in Kilometern",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "disabled": true
+    },
+    {
+      "id": "Field_vorfuehrungGewuenscht",
+      "key": "vorfuehrungGewuenscht",
+      "type": "checkbox",
+      "label": "Vorführung in der Werkstatt gewünscht",
+      "disabled": true
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "type": "textarea",
+      "label": "Beschreibung der Aufgabe",
+      "disabled": true
+    },
+    {
+      "id": "Text_Eingaben",
+      "type": "text",
+      "text": "**Eingaben**"
+    },
+    {
+      "id": "Field_pruefErgebnis",
+      "key": "pruefErgebnis",
+      "type": "textarea",
+      "label": "Ergebnis der Machbarkeitsprüfung",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    },
+    {
+      "id": "Field_machbar",
+      "key": "machbar",
+      "type": "checkbox",
+      "label": "Automatisierung machbar",
+      "description": "angehakt: der Vertrieb erstellt ein Angebot, sonst erhält der Kunde eine Absage per E-Mail"
+    }
+  ],
+  "type": "default",
+  "id": "Anfrage_MachbarkeitPruefen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

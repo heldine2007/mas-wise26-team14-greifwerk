@@ -1,0 +1,71 @@
+{
+  "components": [
+    {
+      "id": "Text_Aufgabe",
+      "type": "text",
+      "text": "**Aufgabe**\n\nSobald der Kunde auf das Angebot antwortet, das Datum eintragen und angeben, ob er das Angebot angenommen hat. Bleibt die Rückmeldung bis zum Gültigkeitsdatum aus, gilt das Angebot als abgelehnt."
+    },
+    {
+      "id": "Text_Angaben",
+      "type": "text",
+      "text": "**Angaben aus dem Prozess**"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "type": "textfield",
+      "label": "Firma",
+      "disabled": true
+    },
+    {
+      "id": "Field_angebotsNummer",
+      "key": "angebotsNummer",
+      "type": "textfield",
+      "label": "Angebotsnummer",
+      "disabled": true
+    },
+    {
+      "id": "Field_angebotsPreis",
+      "key": "angebotsPreis",
+      "type": "number",
+      "label": "Preis in Euro, bei Miete je Monat",
+      "decimalDigits": 0,
+      "disabled": true
+    },
+    {
+      "id": "Field_gueltigBis",
+      "key": "gueltigBis",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Angebot gültig bis",
+      "disabled": true
+    },
+    {
+      "id": "Text_Eingaben",
+      "type": "text",
+      "text": "**Eingaben**"
+    },
+    {
+      "id": "Field_rueckmeldungAm",
+      "key": "rueckmeldungAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Rückmeldung am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_angebotAngenommen",
+      "key": "angebotAngenommen",
+      "type": "checkbox",
+      "label": "Angebot angenommen",
+      "description": "angehakt: der Vertrieb übergibt den Auftrag an die Projektleitung, sonst endet die Anfrage"
+    }
+  ],
+  "type": "default",
+  "id": "Anfrage_RueckmeldungDesKundenErfassen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "schemaVersion": 16
+}

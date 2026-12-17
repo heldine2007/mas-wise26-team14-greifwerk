@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_AnfrageBearbeiten" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Auftrag">
+    <bpmn:participant id="Participant_Kunde" name="Kunde" />
+    <bpmn:participant id="Participant_Greifwerk" name="Greifwerk GmbH" processRef="AnfrageBearbeiten" />
+    <bpmn:messageFlow id="MessageFlow_Anfrage" name="Anfrage" sourceRef="Participant_Kunde" targetRef="Participant_Greifwerk" />
+    <bpmn:messageFlow id="MessageFlow_Absage" name="Absage" sourceRef="SendTask_AbsageSenden" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MessageFlow_Angebot" name="Angebot per E-Mail" sourceRef="SendTask_AngebotSenden" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="MessageFlow_Rueckmeldung" name="Rückmeldung" sourceRef="Participant_Kunde" targetRef="UserTask_RueckmeldungErfassen" />
+  </bpmn:collaboration>
+  <bpmn:process id="AnfrageBearbeiten" name="Anfrage bearbeiten" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Prozess Auftrag/Bestellung der Greifwerk GmbH (Team 14, AP-17). Startformular „Anfrage“, REST-Anbindung Kartendienst (openrouteservice), E-Mails Angebot und Absage an den Kunden. Der Tasklist-Bot startet Anfragen in der Tasklist.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_Auftrag">
+      <bpmn:lane id="Lane_Vertrieb" name="Vertrieb">
+        <bpmn:flowNodeRef>StartEvent_AnfrageEingegangen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ScriptTask_FahrzeitBerechnen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_AbsageSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AnfrageAbgelehnt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_AngebotErstellen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_AngebotSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_RueckmeldungErfassen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AngebotAngenommen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AngebotAbgelehnt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_AuftragUebergeben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AuftragUebergeben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Anwendungstechnik" name="Anwendungstechnik">
+        <bpmn:flowNodeRef>UserTask_MachbarkeitPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AutomatisierungMachbar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_AnfrageEingegangen" name="Anfrage eingegangen" camunda:formRef="Anfrage_Start" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Startformular „Anfrage“. Der Vertrieb erfasst die Anfrage des Kunden. Anfragen aus einer Tabelle startet der Tasklist-Bot (Aufgabe 3B).</bpmn:documentation>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:scriptTask id="ScriptTask_FahrzeitBerechnen" name="Fahrzeit zum Kunden berechnen" scriptFormat="javascript">
+      <bpmn:documentation>REST-Anbindung Kartendienst openrouteservice (JavaScript-Task, Geocoding und Directions). Berechnet aus dem Einsatzort die Fahrzeit und die Entfernung ab Greifwerk und speichert fahrzeitMinuten und entfernungKm.</bpmn:documentation>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+      <bpmn:script>// Aufgabe 3: REST-Aufruf an openrouteservice mit dem Einsatzort als Ziel.
+// Eingabe: einsatzort
+// Ergebnis: fahrzeitMinuten, entfernungKm</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="UserTask_MachbarkeitPruefen" name="Machbarkeit prüfen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Anfrage_MachbarkeitPruefen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Prüfen, ob sich die Aufgabe des Kunden mit einem Cobot lösen lässt. Fahrzeit und Entfernung zeigen, ob der Einsatzort im Einsatzgebiet liegt. Ergebnis der Machbarkeitsprüfung eintragen und angeben, ob die Automatisierung machbar ist.</bpmn:documentation>
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_AutomatisierungMachbar" name="Automatisierung machbar?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="SendTask_AbsageSenden" name="Absage an den Kunden senden" camunda:type="external" camunda:topic="sendEmail">
+      <bpmn:documentation>E-Mail-Task (External, Topic sendEmail). Der Execution Listener setzt to, subject und mailText mit dem Ergebnis der Machbarkeitsprüfung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">var mailText = "Guten Tag,\n\n"
+  + "wir haben Ihre Anfrage geprüft. Die beschriebene Aufgabe lässt sich nicht mit einem Cobot automatisieren.\n\n"
+  + "Ergebnis der Machbarkeitsprüfung\n" + execution.getVariable("pruefErgebnis") + "\n\n"
+  + "Mit freundlichen Grüßen\nVertrieb der Greifwerk GmbH";
+execution.setVariable("to", execution.getVariable("kundenEmail"));
+execution.setVariable("subject", "Ihre Anfrage bei der Greifwerk GmbH");
+execution.setVariable("mailText", mailText);</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_AnfrageAbgelehnt" name="Anfrage abgelehnt">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="UserTask_AngebotErstellen" name="Angebot erstellen" camunda:candidateGroups="vertrieb" camunda:formRef="Anfrage_AngebotErstellen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Angebot mit Angebotsnummer, Preis und Gültigkeitsdatum erstellen. Bei Miete zusätzlich die Mietdauer eintragen. Die Angaben der Anfrage, die Fahrzeit und das Ergebnis der Machbarkeitsprüfung sind angezeigt.</bpmn:documentation>
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="SendTask_AngebotSenden" name="Angebot an den Kunden senden" camunda:type="external" camunda:topic="sendEmail">
+      <bpmn:documentation>E-Mail-Task (External, Topic sendEmail). Der Execution Listener setzt to, subject und mailText mit Vertragsart, Preis und Gültigkeitsdatum.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">var miete = execution.getVariable("vertragsart") == "miete";
+var dauer = execution.getVariable("mietdauer");
+var gueltigBis = String(execution.getVariable("gueltigBis")).split("-");
+var mailText = "Guten Tag,\n\n"
+  + "wir haben Ihre Anfrage geprüft. Die Automatisierung ist machbar, unser Angebot:\n\n"
+  + "Angebotsnummer " + execution.getVariable("angebotsNummer") + "\n"
+  + (miete ? "Miete mit Service" : "Kauf mit Wartungsvertrag") + "\n"
+  + (miete &amp;&amp; dauer == "monate12" ? "Mietdauer 12 Monate\n" : "")
+  + (miete &amp;&amp; dauer == "monate36" ? "Mietdauer 36 Monate\n" : "")
+  + "Preis " + execution.getVariable("angebotsPreis") + " Euro" + (miete ? " je Monat" : "") + "\n"
+  + "Gültig bis " + gueltigBis[2] + "." + gueltigBis[1] + "." + gueltigBis[0] + "\n\n"
+  + "Bitte geben Sie uns bis dahin eine Rückmeldung.\n\n"
+  + "Mit freundlichen Grüßen\nVertrieb der Greifwerk GmbH";
+execution.setVariable("to", execution.getVariable("kundenEmail"));
+execution.setVariable("subject", "Angebot " + execution.getVariable("angebotsNummer") + " der Greifwerk GmbH");
+execution.setVariable("mailText", mailText);</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="UserTask_RueckmeldungErfassen" name="Rückmeldung des Kunden erfassen" camunda:candidateGroups="vertrieb" camunda:formRef="Anfrage_RueckmeldungDesKundenErfassen" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Sobald der Kunde auf das Angebot antwortet, das Datum eintragen und angeben, ob er das Angebot angenommen hat. Bleibt die Rückmeldung bis zum Gültigkeitsdatum aus, gilt das Angebot als abgelehnt.</bpmn:documentation>
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_AngebotAngenommen" name="Angebot angenommen?">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_AngebotAbgelehnt" name="Angebot abgelehnt">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="UserTask_AuftragUebergeben" name="Auftrag an die Projektleitung übergeben" camunda:candidateGroups="vertrieb" camunda:formRef="Anfrage_AuftragAnDieProjektleitungUebergeben" camunda:formRefBinding="deployment">
+      <bpmn:documentation>Auftragsnummer und Auftragsdatum eintragen und den Auftrag mit allen Angaben aus Anfrage und Angebot an die Projektleitung übergeben. Die Projektleitung startet damit den Prozess der Wertschöpfung mit dem Startformular „Auftrag“.</bpmn:documentation>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_AuftragUebergeben" name="Auftrag übergeben">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_AnfrageEingegangen" targetRef="ScriptTask_FahrzeitBerechnen" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="ScriptTask_FahrzeitBerechnen" targetRef="UserTask_MachbarkeitPruefen" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="UserTask_MachbarkeitPruefen" targetRef="Gateway_AutomatisierungMachbar" />
+    <bpmn:sequenceFlow id="Flow_04" name="nein" sourceRef="Gateway_AutomatisierungMachbar" targetRef="SendTask_AbsageSenden">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${machbar != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_05" name="ja" sourceRef="Gateway_AutomatisierungMachbar" targetRef="UserTask_AngebotErstellen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${machbar == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="SendTask_AbsageSenden" targetRef="EndEvent_AnfrageAbgelehnt" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="UserTask_AngebotErstellen" targetRef="SendTask_AngebotSenden" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="SendTask_AngebotSenden" targetRef="UserTask_RueckmeldungErfassen" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="UserTask_RueckmeldungErfassen" targetRef="Gateway_AngebotAngenommen" />
+    <bpmn:sequenceFlow id="Flow_10" name="ja" sourceRef="Gateway_AngebotAngenommen" targetRef="UserTask_AuftragUebergeben">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${angebotAngenommen == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_11" name="nein" sourceRef="Gateway_AngebotAngenommen" targetRef="EndEvent_AngebotAbgelehnt">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${angebotAngenommen != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="UserTask_AuftragUebergeben" targetRef="EndEvent_AuftragUebergeben" />
+    <bpmn:textAnnotation id="TextAnnotation_Bot">
+      <bpmn:text>RPA-Bot (UiPath) startet 10 Anfragen in der Tasklist</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Bot" associationDirection="None" sourceRef="StartEvent_AnfrageEingegangen" targetRef="TextAnnotation_Bot" />
+    <bpmn:textAnnotation id="TextAnnotation_Kartendienst">
+      <bpmn:text>REST-Aufruf an openrouteservice, liefert Fahrzeit und Entfernung</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Kartendienst" associationDirection="None" sourceRef="ScriptTask_FahrzeitBerechnen" targetRef="TextAnnotation_Kartendienst" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Auftrag">
+    <bpmndi:BPMNPlane id="BPMNPlane_Auftrag" bpmnElement="Collaboration_Auftrag">
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="1600" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Greifwerk_di" bpmnElement="Participant_Greifwerk" isHorizontal="true">
+        <dc:Bounds x="150" y="160" width="1600" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Vertrieb_di" bpmnElement="Lane_Vertrieb" isHorizontal="true">
+        <dc:Bounds x="180" y="160" width="1570" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Anwendungstechnik_di" bpmnElement="Lane_Anwendungstechnik" isHorizontal="true">
+        <dc:Bounds x="180" y="390" width="1570" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_AnfrageEingegangen_di" bpmnElement="StartEvent_AnfrageEingegangen">
+        <dc:Bounds x="252" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="225" y="292" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ScriptTask_FahrzeitBerechnen_di" bpmnElement="ScriptTask_FahrzeitBerechnen">
+        <dc:Bounds x="330" y="230" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_MachbarkeitPruefen_di" bpmnElement="UserTask_MachbarkeitPruefen">
+        <dc:Bounds x="330" y="425" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AutomatisierungMachbar_di" bpmnElement="Gateway_AutomatisierungMachbar" isMarkerVisible="true">
+        <dc:Bounds x="615" y="440" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="595" y="496" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_AbsageSenden_di" bpmnElement="SendTask_AbsageSenden">
+        <dc:Bounds x="580" y="230" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AnfrageAbgelehnt_di" bpmnElement="EndEvent_AnfrageAbgelehnt">
+        <dc:Bounds x="762" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="735" y="292" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_AngebotErstellen_di" bpmnElement="UserTask_AngebotErstellen">
+        <dc:Bounds x="850" y="230" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_AngebotSenden_di" bpmnElement="SendTask_AngebotSenden">
+        <dc:Bounds x="1010" y="230" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_RueckmeldungErfassen_di" bpmnElement="UserTask_RueckmeldungErfassen">
+        <dc:Bounds x="1160" y="230" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AngebotAngenommen_di" bpmnElement="Gateway_AngebotAngenommen" isMarkerVisible="true">
+        <dc:Bounds x="1345" y="245" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1320" y="205" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AngebotAbgelehnt_di" bpmnElement="EndEvent_AngebotAbgelehnt">
+        <dc:Bounds x="1352" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1396" y="336" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_AuftragUebergeben_di" bpmnElement="UserTask_AuftragUebergeben">
+        <dc:Bounds x="1440" y="230" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AuftragUebergeben_di" bpmnElement="EndEvent_AuftragUebergeben">
+        <dc:Bounds x="1662" y="252" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1635" y="292" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_Bot_di" bpmnElement="TextAnnotation_Bot">
+        <dc:Bounds x="215" y="172" width="180" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_Kartendienst_di" bpmnElement="TextAnnotation_Kartendienst">
+        <dc:Bounds x="405" y="168" width="222" height="44" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="288" y="270" />
+        <di:waypoint x="330" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="390" y="310" />
+        <di:waypoint x="390" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="450" y="465" />
+        <di:waypoint x="615" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="640" y="440" />
+        <di:waypoint x="640" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="646" y="400" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="665" y="465" />
+        <di:waypoint x="910" y="465" />
+        <di:waypoint x="910" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="673" y="447" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="700" y="270" />
+        <di:waypoint x="762" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="970" y="270" />
+        <di:waypoint x="1010" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1130" y="270" />
+        <di:waypoint x="1160" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1300" y="270" />
+        <di:waypoint x="1345" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1395" y="270" />
+        <di:waypoint x="1440" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1403" y="252" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1370" y="295" />
+        <di:waypoint x="1370" y="332" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1376" y="305" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1610" y="270" />
+        <di:waypoint x="1662" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Bot_di" bpmnElement="Association_Bot">
+        <di:waypoint x="270" y="252" />
+        <di:waypoint x="270" y="212" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_Kartendienst_di" bpmnElement="Association_Kartendienst">
+        <di:waypoint x="420" y="230" />
+        <di:waypoint x="430" y="212" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Anfrage_di" bpmnElement="MessageFlow_Anfrage">
+        <di:waypoint x="240" y="100" />
+        <di:waypoint x="240" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="246" y="121" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Absage_di" bpmnElement="MessageFlow_Absage">
+        <di:waypoint x="640" y="230" />
+        <di:waypoint x="640" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="646" y="121" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Angebot_di" bpmnElement="MessageFlow_Angebot">
+        <di:waypoint x="1070" y="230" />
+        <di:waypoint x="1070" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1076" y="121" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Rueckmeldung_di" bpmnElement="MessageFlow_Rueckmeldung">
+        <di:waypoint x="1230" y="100" />
+        <di:waypoint x="1230" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1236" y="121" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
