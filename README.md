@@ -144,3 +144,80 @@ Für die Anbindung externer REST-Dienste (*openrouteservice*, *GitHub REST-API*,
 4. **Prozessvariablen kontrollieren:**
    * Der Script Task ruft `https://api.github.com/users/<repoOwner>` per `GET` auf und schreibt die Werte in die Prozessvariablen `restStatusCode` (`200`), `githubName` und `publicReposCount`.
    * Diese Werte sind direkt im anschließenden User Task **„REST-Antwort prüfen“** sowie im **Camunda Cockpit** (`http://localhost:8080/camunda/app/cockpit/`) unter *Process Variables* sichtbar.
+
+---
+
+
+## 8. E-Mail-Tasks (Vorgehen aus AP-44)
+
+Alle E-Mail-Tasks laufen als **External Task** mit dem Topic `sendEmail`. Der **E-Mail-Worker aus dem Camunda-Tutorial** des Kurses (`emailWorker.js`, Node.js) holt sie ab und verschickt **echte Mails**, einen Testmodus gibt es nicht. Der Worker liegt nicht im Repository, er kommt aus Moodle (`Camunda-WF-Tutorial_emailWorker.zip`).
+
+### Aufbau eines E-Mail-Tasks
+* **Send Task** mit **Implementation: External** und **Topic: `sendEmail`**
+* Drei Variablen vom Typ String, gesetzt im Execution Listener (Event `start`, JavaScript) oder als Input-Parameter
+  * `to` für den Empfänger
+  * `subject` für den Betreff
+  * `mailText` für den Text, Zeilenumbruch im Skript mit `\n`
+* Absender ist immer `noreply@htw-berlin.de`. Anhänge und HTML kann der Worker nicht
+* Datumsfelder aus den `.form`-Formularen sind Text im Format `JJJJ-MM-TT`. Für `TT.MM.JJJJ` im Listener umstellen und das Feld im Formular als Pflichtfeld anlegen
+
+  ```javascript
+  var d = String(execution.getVariable("gueltigBis"));
+  var gueltigBis = d.substring(8, 10) + "." + d.substring(5, 7) + "." + d.substring(0, 4);
+  ```
+* Im Input-Parameter geht dasselbe direkt im Text mit `${eintrittsDatum.substring(8,10)}.${eintrittsDatum.substring(5,7)}.${eintrittsDatum.substring(0,4)}`
+
+### Übersicht der E-Mail-Tasks
+| Prozess | E-Mail-Task | Empfänger (`to`) | Betreff (`subject`) | Variablen im Text (`mailText`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `AnfrageBearbeiten` | Angebot an den Kunden senden | `kundenEmail` | Angebot `angebotsNummer` der Greifwerk GmbH | `angebotsNummer`, `vertragsart`, `mietdauer`, `angebotsPreis`, `gueltigBis` |
+| `AnfrageBearbeiten` | Absage an den Kunden senden | `kundenEmail` | Ihre Anfrage bei der Greifwerk GmbH | `pruefErgebnis` |
+| `ZelleEinrichten` | Übergabeprotokoll an den Kunden senden | `kundenEmail` | Übergabeprotokoll Roboterzelle `seriennummer` | `seriennummer`, `auftragsNummer`, `abnahmeAm`, `eingespielteVersion`, `taktzeitIst`, `taktzeitSoll`, `geschulteBediener` |
+| `StoerungBearbeiten` | Lösung an den Kunden senden | `kundenEmail` | Störung an Roboterzelle `seriennummer` behoben | `seriennummer`, `massnahme`, `durchVertragGedeckt` |
+| `PersonalGewinnen` | Zusage an Bewerber senden | `bewerberEmail` | Zusage und Arbeitsvertrag – `stellenTitel` bei der Greifwerk GmbH | `bewerberName`, `stellenTitel`, `eintrittsDatum` |
+| `PersonalGewinnen` | Absage an Bewerber senden | `bewerberEmail` | Ihre Bewerbung bei der Greifwerk GmbH als (`stellenTitel`) | `bewerberName` |
+
+### Einmalig einrichten
+1. Node.js installieren und `emailWorker.js` in einen eigenen Ordner außerhalb des Repositorys legen (Tutorial 1.5)
+2. In diesem Ordner `npm init -y` und danach `npm install axios nodemailer` ausführen
+3. In Camunda unter **Admin** den Nutzer `worker` anlegen und in die Gruppe `camunda-admin` aufnehmen (Tutorial 1.6). Das Passwort steht im Tutorial und gehört nicht ins Repository
+
+### Starten und testen
+1. Camunda Run starten und den Prozess im **Camunda Modeler** deployen. Unter **Include additional files** alle `.form`-Dateien des Prozesses mitgeben, so wie die `.js`-Datei in Abschnitt 7. Für `StoerungBearbeiten` sind das die sechs Dateien `Stoerung_*.form`, ohne sie lässt sich der Prozess in der Tasklist nicht starten
+2. Im Cockpit alte Testinstanzen löschen, die noch an einem E-Mail-Task warten. Der Worker verschickt jeden offenen E-Mail-Task
+3. Worker in einem zweiten Terminal mit `node emailWorker.js` starten und laufen lassen. Er fragt alle 5 Sekunden nach offenen E-Mail-Tasks
+4. Prozess in der Tasklist starten und die Aufgaben über den Filter **All tasks** bis zum E-Mail-Task abschließen. Als Empfänger die **eigene HTW-Adresse** eintragen, den kürzesten Weg zeigt die Tabelle
+5. Im Terminal erscheinen `E-Mail erfolgreich verschickt.` und `Task ... abgeschlossen.`. Danach den Eingang im Postfach prüfen
+6. Worker mit `Strg+C` beenden
+
+| Prozess | Adresse eintragen in | Kürzester Weg zur Mail |
+| :--- | :--- | :--- |
+| `StoerungBearbeiten` | Startformular | „Störung aus der Ferne analysieren“ ohne Ersatzteil, „Störung beheben“, „Einsatzbericht prüfen“. Mit Ersatzteil wartet der Prozess vorher auf den Bot B2 |
+| `AnfrageBearbeiten` | Startformular | „Machbarkeit prüfen“, nicht machbar führt zur Absage. Machbar führt über „Angebot erstellen“ zum Angebot |
+| `ZelleEinrichten` | Startformular | alle Aufgaben bis „Abnahme mit dem Kunden durchführen“, Abnahme bestanden. `InbetriebnahmeBeimKunden` vorher auch deployen |
+| `PersonalGewinnen` | „Bewerbungsunterlagen prüfen“ | „Stellenausschreibung formulieren und veröffentlichen“, dann die Nachricht unten schicken. Vorauswahl nicht bestanden führt zur Absage, sonst geht es über „Bewerbungsgespräch führen“ und „Arbeitsvertrag erstellen“ zur Zusage |
+
+Auf die Bewerbung wartet `PersonalGewinnen` mit einem Nachrichtenereignis. Solange nur eine Instanz wartet, löst dieser Aufruf es aus (Terminal, unter Windows die Eingabeaufforderung)
+
+```bash
+curl -X POST http://localhost:8080/engine-rest/message -H "Content-Type: application/json" -d "{\"messageName\":\"Message_BewerbungEingegangen\"}"
+```
+
+### Das ist zu beachten
+* **Nur HTW-Adressen:** Der Worker erreicht nur Empfänger unter `@htw-berlin.de` und `@student.htw-berlin.de`, andere lehnt der Mailserver ab (`please authenticate to relay`)
+* **Nur die eigene Adresse:** Eine erfundene HTW-Adresse kann jemandem gehören, die Mail kommt dann wirklich an. In der Eingabetabelle des Tasklist-Bots (B1) steht im Repository ein Platzhalter, die eigene Adresse nur lokal eintragen
+* **Mail abgelehnt:** Der Prozess wartet am E-Mail-Task, im Cockpit erscheint kein Incident. Der Grund steht nur im Terminal des Workers. Im Cockpit unter *Variables* den Wert von `to` korrigieren, nach etwa einer Minute versucht es der Worker wieder
+* **Mail kommt mehrfach:** Scheitert der Schritt direkt nach der Mail, bleibt der E-Mail-Task offen und der Worker verschickt dieselbe Mail jede Minute noch einmal. Worker sofort beenden, den Fehler im Modell beheben und die alte Instanz im Cockpit löschen
+* **`Fehler beim fetchAndLock`:** Camunda läuft nicht oder der Nutzer `worker` fehlt. Die Zeile `Keine sendEmail-Tasks gefunden.` danach stimmt dann nicht
+* **Verbindungsfehler beim Versand:** Der Worker erreicht den Mailserver über Port 25, manche Netze sperren ihn
+
+### Nachweis
+Am 17.12.2026 um 16:16 Uhr hat der Worker aus `StoerungBearbeiten` eine echte Mail an eine HTW-Adresse verschickt, sie kam in derselben Minute im Postfach an. Auf beiden Bildern stehen der Betreff mit der Seriennummer `GW-2026-1712` und die Uhrzeit, die Adresse ist geschwärzt.
+
+**Terminal des Workers**
+
+![Terminal des Workers mit der Meldung „E-Mail erfolgreich verschickt“](docs/StoerungBearbeiten_LoesungSenden_Terminal.png)
+
+**Mail im Postfach**
+
+![Mail im Postfach mit demselben Betreff](docs/StoerungBearbeiten_LoesungSenden_Postfach.png)
