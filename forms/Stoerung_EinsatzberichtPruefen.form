@@ -120,10 +120,18 @@
       }
     },
     {
+      "id": "Field_slackStatus",
+      "key": "slackStatus",
+      "type": "textfield",
+      "label": "Meldung in Slack",
+      "disabled": true
+    },
+    {
       "id": "Field_durchVertragGedeckt",
       "key": "durchVertragGedeckt",
       "type": "checkbox",
-      "label": "Einsatz durch Vertrag gedeckt"
+      "label": "Einsatz durch Vertrag gedeckt",
+      "description": "Ohne Häkchen kündigt die E-Mail dem Kunden eine Rechnung an"
     }
   ],
   "type": "default",

@@ -41,13 +41,10 @@
       <bpmn:documentation>Startformular „Störungsmeldung“. Die Serviceleitung erfasst die Meldung des Kunden aus Hotline oder E-Mail.</bpmn:documentation>
       <bpmn:outgoing>Flow_01</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_BereitschaftAlarmieren" name="Bereitschaft per Slack alarmieren" scriptFormat="javascript">
-      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Postet die Störung in den Kanal der Bereitschaft und speichert slackKanal, slackTs und slackLink.</bpmn:documentation>
+    <bpmn:scriptTask id="ScriptTask_BereitschaftAlarmieren" name="Bereitschaft per Slack alarmieren" scriptFormat="javascript" camunda:resource="deployment://slackBereitschaftAlarmieren.js">
+      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Postet die Störung in den Kanal der Bereitschaft und speichert slackKanal, slackTs, slackLink und slackStatus. Ist Slack nicht erreichbar, läuft der Prozess weiter und slackStatus nennt den Grund.</bpmn:documentation>
       <bpmn:incoming>Flow_01</bpmn:incoming>
       <bpmn:outgoing>Flow_02</bpmn:outgoing>
-      <bpmn:script>// Aufgabe 3: REST-Aufruf an die Slack-API (chat.postMessage) in den Kanal der Bereitschaft.
-// Eingabe: firmenName, seriennummer, stoerungsArt, produktionSteht, beschreibung
-// Ergebnis: slackKanal, slackTs (Zeitstempel der Nachricht), slackLink (Link fuer die Ferndiagnose)</bpmn:script>
     </bpmn:scriptTask>
     <bpmn:userTask id="UserTask_StoerungAnalysieren" name="Störung aus der Ferne analysieren" camunda:candidateGroups="servicetechniker" camunda:formRef="Stoerung_StoerungAusDerFerneAnalysieren" camunda:formRefBinding="deployment">
       <bpmn:documentation>Per Fernzugriff auf die Robotersteuerung die Ursache der Störung ermitteln. Ursache und Diagnose eintragen und angeben, ob ein Ersatzteil nötig ist; dann Teilenummer und Menge eintragen. Die Alarmmeldung in Slack ist verlinkt.</bpmn:documentation>
@@ -60,7 +57,7 @@
       <bpmn:outgoing>Flow_05</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="ServiceTask_ErsatzteilBestellen" name="Ersatzteil im Lieferantenportal bestellen" camunda:type="external" camunda:topic="ersatzteilBestellen">
-      <bpmn:documentation>RPA-Bot (UiPath) als External Task, Topic ersatzteilBestellen. Der Bot meldet sich im Lieferantenportal an, bestellt teilenummer und menge und gibt bestellNummer und liefertermin zurück.</bpmn:documentation>
+      <bpmn:documentation>RPA-Bot (UiPath) als External Task, Topic ersatzteilBestellen. Der Bot öffnet das Lieferantenportal, bestellt teilenummer und menge und gibt bestellNummer und liefertermin zurück.</bpmn:documentation>
       <bpmn:incoming>Flow_04</bpmn:incoming>
       <bpmn:outgoing>Flow_06</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -79,13 +76,10 @@
       <bpmn:incoming>Flow_08</bpmn:incoming>
       <bpmn:outgoing>Flow_09</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:scriptTask id="ScriptTask_LoesungMelden" name="Lösung im Slack-Thread melden" scriptFormat="javascript">
-      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Antwortet im Thread der Alarmmeldung (slackTs) mit der Maßnahme.</bpmn:documentation>
+    <bpmn:scriptTask id="ScriptTask_LoesungMelden" name="Lösung im Slack-Thread melden" scriptFormat="javascript" camunda:resource="deployment://slackLoesungMelden.js">
+      <bpmn:documentation>REST-Anbindung Slack (JavaScript-Task). Antwortet im Thread der Alarmmeldung (slackTs) mit der Maßnahme und speichert slackStatus.</bpmn:documentation>
       <bpmn:incoming>Flow_09</bpmn:incoming>
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
-      <bpmn:script>// Aufgabe 3: REST-Aufruf an die Slack-API (chat.postMessage mit thread_ts = slackTs).
-// Eingabe: slackKanal, slackTs, behebungsArt, massnahme
-// Ergebnis: Antwort im Thread der Alarmmeldung, die Bereitschaft sieht den Fall als erledigt</bpmn:script>
     </bpmn:scriptTask>
     <bpmn:userTask id="UserTask_EinsatzberichtPruefen" name="Einsatzbericht prüfen" camunda:candidateGroups="serviceleitung" camunda:formRef="Stoerung_EinsatzberichtPruefen" camunda:formRefBinding="deployment">
       <bpmn:documentation>Einsatzbericht auf Vollständigkeit prüfen und entscheiden, ob der Vertrag den Einsatz deckt. Miete und Wartungsvertrag decken Verschleiß, defekte Bauteile und Programmfehler; Bedienfehler, äußere Einwirkung und Einsätze nach Ablauf des Wartungsvertrags sind nicht gedeckt.</bpmn:documentation>

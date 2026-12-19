@@ -13,6 +13,13 @@
       "disabled": true
     },
     {
+      "id": "Field_kundenEmail",
+      "key": "kundenEmail",
+      "type": "textfield",
+      "label": "E-Mail des Ansprechpartners",
+      "disabled": true
+    },
+    {
       "id": "Field_seriennummer",
       "key": "seriennummer",
       "type": "textfield",
@@ -60,6 +67,16 @@
       "key": "teilenummer",
       "type": "textfield",
       "label": "Teilenummer",
+      "disabled": true,
+      "conditional": {
+        "hide": "=not(ersatzteilNoetig)"
+      }
+    },
+    {
+      "id": "Field_menge",
+      "key": "menge",
+      "type": "number",
+      "label": "Menge",
       "disabled": true,
       "conditional": {
         "hide": "=not(ersatzteilNoetig)"

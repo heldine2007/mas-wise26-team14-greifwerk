@@ -145,6 +145,20 @@ Für die Anbindung externer REST-Dienste (*openrouteservice*, *GitHub REST-API*,
    * Der Script Task ruft `https://api.github.com/users/<repoOwner>` per `GET` auf und schreibt die Werte in die Prozessvariablen `restStatusCode` (`200`), `githubName` und `publicReposCount`.
    * Diese Werte sind direkt im anschließenden User Task **„REST-Antwort prüfen“** sowie im **Camunda Cockpit** (`http://localhost:8080/camunda/app/cockpit/`) unter *Process Variables* sichtbar.
 
+### Slack in `StoerungBearbeiten` (S3, AP-43)
+
+* **Skripte:** `slackBereitschaftAlarmieren.js` postet die Störung in den Kanal `#bereitschaft` (`chat.postMessage`) und holt den Link zur Nachricht (`chat.getPermalink`). `slackLoesungMelden.js` antwortet im selben Thread mit der Maßnahme
+* **Ergebnis:** `slackKanal`, `slackTs`, `slackLink` und `slackStatus`. Link und Status stehen in der Maske „Störung aus der Ferne analysieren“, der Status der Antwort in „Einsatzbericht prüfen“
+* **Bot-Token:** steht nicht im Repository, sondern in der Umgebungsvariable `SLACK_BOT_TOKEN`. Sie muss gesetzt sein, bevor Camunda Run startet
+  * macOS/Linux: `export SLACK_BOT_TOKEN=xoxb-...` und danach im selben Terminal `./start.sh`
+  * Windows: `set SLACK_BOT_TOKEN=xoxb-...` und danach in derselben Eingabeaufforderung `start.bat`
+* **Ohne Token oder ohne Netz** läuft der Prozess trotzdem bis zum Ende. In `slackStatus` steht dann der Grund, zum Beispiel `Alarm nicht gesendet (SLACK_BOT_TOKEN ist nicht gesetzt)`
+* **Deployment:** unter **Include additional files** die sechs Dateien `Stoerung_*.form` und beide `slack*.js` mitgeben. Fehlen die Skripte, lässt sich der Prozess nicht starten
+* **Java:** 17 wie in Abschnitt 1, mit 21 ist der Prozess getestet. Mit Java 25 startet in Camunda 7.23 kein Prozess mit JavaScript
+* **Nachweis:** Am 19.12.2026 um 11:23 Uhr hat `StoerungBearbeiten` einen echten Alarm in den Kanal gepostet und nach der Behebung im selben Thread geantwortet
+
+![Alarm und Antwort im Slack-Thread](docs/StoerungBearbeiten_BereitschaftAlarmieren_Slack.png)
+
 ---
 
 
@@ -182,8 +196,9 @@ Alle E-Mail-Tasks laufen als **External Task** mit dem Topic `sendEmail`. Der **
 2. In diesem Ordner `npm init -y` und danach `npm install axios nodemailer` ausführen
 3. In Camunda unter **Admin** den Nutzer `worker` anlegen und in die Gruppe `camunda-admin` aufnehmen (Tutorial 1.6). Das Passwort steht im Tutorial und gehört nicht ins Repository
 
+
 ### Starten und testen
-1. Camunda Run starten und den Prozess im **Camunda Modeler** deployen. Unter **Include additional files** alle `.form`-Dateien des Prozesses mitgeben, so wie die `.js`-Datei in Abschnitt 7. Für `StoerungBearbeiten` sind das die sechs Dateien `Stoerung_*.form`, ohne sie lässt sich der Prozess in der Tasklist nicht starten
+1. Camunda Run starten und den Prozess im **Camunda Modeler** deployen. Unter **Include additional files** alle `.form`-Dateien des Prozesses mitgeben, so wie die `.js`-Datei in Abschnitt 7. Für `StoerungBearbeiten` sind das die sechs Dateien `Stoerung_*.form` und die zwei Skripte `slack*.js`, ohne sie lässt sich der Prozess in der Tasklist nicht starten
 2. Im Cockpit alte Testinstanzen löschen, die noch an einem E-Mail-Task warten. Der Worker verschickt jeden offenen E-Mail-Task
 3. Worker in einem zweiten Terminal mit `node emailWorker.js` starten und laufen lassen. Er fragt alle 5 Sekunden nach offenen E-Mail-Tasks
 4. Prozess in der Tasklist starten und die Aufgaben über den Filter **All tasks** bis zum E-Mail-Task abschließen. Als Empfänger die **eigene HTW-Adresse** eintragen, den kürzesten Weg zeigt die Tabelle

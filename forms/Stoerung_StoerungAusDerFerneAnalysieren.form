@@ -52,6 +52,14 @@
       "disabled": true
     },
     {
+      "id": "Field_gemeldetAm",
+      "key": "gemeldetAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Gemeldet am",
+      "disabled": true
+    },
+    {
       "id": "Field_beschreibung",
       "key": "beschreibung",
       "type": "textarea",
@@ -59,11 +67,19 @@
       "disabled": true
     },
     {
-      "id": "Field_slackLink",
-      "key": "slackLink",
+      "id": "Field_slackStatus",
+      "key": "slackStatus",
       "type": "textfield",
       "label": "Alarmmeldung in Slack",
       "disabled": true
+    },
+    {
+      "id": "Text_slackLink",
+      "type": "text",
+      "text": "<a href=\"{{slackLink}}\" target=\"_blank\">Alarmmeldung in Slack öffnen</a>",
+      "conditional": {
+        "hide": "=slackLink = null"
+      }
     },
     {
       "id": "Field_ursache",
