@@ -98,7 +98,13 @@
           "value": "monate36"
         }
       ],
-      "description": "12 Monate oder 36 Monate"
+      "description": "12 Monate oder 36 Monate",
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "=vertragsart != \"miete\""
+      }
     },
     {
       "id": "Field_gueltigBis",
