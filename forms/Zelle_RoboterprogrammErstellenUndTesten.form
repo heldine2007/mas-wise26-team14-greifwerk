@@ -1,0 +1,172 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Roboterprogramm erstellen und testen\n\n**Aufgabe:** Roboterprogramm im Repository zum GitHub-Issue erstellen und an der Vorführzelle in der Werkstatt mit Musterteilen testen. Programmversion, gemessene Taktzeit und Testergebnis eintragen."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "label": "Art der Aufgabe",
+      "type": "select",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_traglastKlasse",
+      "key": "traglastKlasse",
+      "label": "Traglast des Cobots",
+      "type": "select",
+      "values": [
+        {
+          "label": "bis 5 kg",
+          "value": "kg5"
+        },
+        {
+          "label": "bis 10 kg",
+          "value": "kg10"
+        },
+        {
+          "label": "bis 16 kg",
+          "value": "kg16"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_greiferArt",
+      "key": "greiferArt",
+      "label": "Greifer",
+      "type": "select",
+      "values": [
+        {
+          "label": "Parallelgreifer",
+          "value": "parallel"
+        },
+        {
+          "label": "Vakuumgreifer",
+          "value": "vakuum"
+        },
+        {
+          "label": "Magnetgreifer",
+          "value": "magnet"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_taktzeitSoll",
+      "key": "taktzeitSoll",
+      "label": "Soll-Taktzeit in Sekunden",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_githubIssueUrl",
+      "key": "githubIssueUrl",
+      "label": "Issue zum Roboterprogramm (GitHub)",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_githubIssueStatus",
+      "key": "githubIssueStatus",
+      "type": "textfield",
+      "label": "Status des GitHub-Issues",
+      "readonly": true
+    },
+    {
+      "id": "Text_4",
+      "type": "text",
+      "text": "[Issue zum Roboterprogramm auf GitHub öffnen]({{githubIssueUrl}})",
+      "conditional": {
+        "hide": "=githubIssueUrl = null or githubIssueUrl = \"\""
+      }
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_programmVersion",
+      "key": "programmVersion",
+      "label": "Programmversion",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_taktzeitTest",
+      "key": "taktzeitTest",
+      "label": "Taktzeit im Test in Sekunden",
+      "type": "number",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 2,
+        "max": 120
+      }
+    },
+    {
+      "id": "Field_testergebnis",
+      "key": "testergebnis",
+      "label": "Testergebnis an der Vorführzelle",
+      "type": "textarea",
+      "validate": {
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_RoboterprogrammErstellenUndTesten",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

@@ -1,0 +1,179 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Auftrag übergeben (Startformular „Auftrag“)\n\n**Aufgabe:** Startformular „Auftrag“. Die Projektleitung übernimmt den angenommenen Auftrag aus dem Prozess Anfrage bearbeiten."
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Angaben zum Auftrag"
+    },
+    {
+      "id": "Field_auftragsNummer",
+      "key": "auftragsNummer",
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_auftragsDatum",
+      "key": "auftragsDatum",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Auftrag erteilt am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "label": "Kundennummer",
+      "type": "number",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 10000,
+        "max": 99999
+      }
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100
+      }
+    },
+    {
+      "id": "Field_kundenEmail",
+      "key": "kundenEmail",
+      "label": "E-Mail des Ansprechpartners",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "maxLength": 100,
+        "validationType": "email"
+      }
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "label": "Adresse des Einsatzorts",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 5,
+        "maxLength": 200
+      }
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "label": "Art der Aufgabe",
+      "type": "select",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "label": "Vertragsart",
+      "type": "select",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_angebotsPreis",
+      "key": "angebotsPreis",
+      "label": "Preis in Euro, bei Miete je Monat",
+      "type": "number",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1
+      }
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_schutzzaunNoetig",
+      "key": "schutzzaunNoetig",
+      "label": "Schutzzaun nötig",
+      "type": "checkbox"
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "label": "Beschreibung der Aufgabe",
+      "type": "textarea",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_Start",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

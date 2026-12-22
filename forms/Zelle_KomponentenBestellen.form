@@ -1,0 +1,127 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Komponenten bestellen\n\n**Aufgabe:** Komponenten laut Stückliste beim Lieferanten bestellen, bei Schutzzaun auch Zaun und Türverriegelung. Der Liefertermin muss vor dem Montagetermin liegen. Bestellnummer und Liefertermin eintragen."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_auftragsNummer",
+      "key": "auftragsNummer",
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_traglastKlasse",
+      "key": "traglastKlasse",
+      "label": "Traglast des Cobots",
+      "type": "select",
+      "values": [
+        {
+          "label": "bis 5 kg",
+          "value": "kg5"
+        },
+        {
+          "label": "bis 10 kg",
+          "value": "kg10"
+        },
+        {
+          "label": "bis 16 kg",
+          "value": "kg16"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_greiferArt",
+      "key": "greiferArt",
+      "label": "Greifer",
+      "type": "select",
+      "values": [
+        {
+          "label": "Parallelgreifer",
+          "value": "parallel"
+        },
+        {
+          "label": "Vakuumgreifer",
+          "value": "vakuum"
+        },
+        {
+          "label": "Magnetgreifer",
+          "value": "magnet"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_schutzzaunNoetig",
+      "key": "schutzzaunNoetig",
+      "label": "Schutzzaun nötig",
+      "type": "checkbox",
+      "readonly": true
+    },
+    {
+      "id": "Field_montageTermin",
+      "key": "montageTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Montagetermin",
+      "readonly": true
+    },
+    {
+      "id": "Field_stueckliste",
+      "key": "stueckliste",
+      "label": "Stückliste für den Einkauf",
+      "type": "textarea",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_bestellNummer",
+      "key": "bestellNummer",
+      "label": "Bestellnummer beim Lieferanten",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 30
+      }
+    },
+    {
+      "id": "Field_liefertermin",
+      "key": "liefertermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Liefertermin",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_KomponentenBestellen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_ZelleEinrichten" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Wertschoepfung">
+    <bpmn:participant id="Participant_Kunde" name="Kunde"/>
+    <bpmn:participant id="Participant_Greifwerk" name="Greifwerk GmbH" processRef="ZelleEinrichten"/>
+    <bpmn:participant id="Participant_Lieferant" name="Lieferant"/>
+    <bpmn:messageFlow id="MessageFlow_Uebergabeprotokoll" name="Übergabeprotokoll per E-Mail" sourceRef="SendTask_UebergabeprotokollSenden" targetRef="Participant_Kunde"/>
+    <bpmn:messageFlow id="MessageFlow_Rechnung" name="Rechnung" sourceRef="UserTask_SchlussrechnungStellen" targetRef="Participant_Kunde"/>
+    <bpmn:messageFlow id="MessageFlow_Bestellung" name="Bestellung" sourceRef="UserTask_KomponentenBestellen" targetRef="Participant_Lieferant"/>
+    <bpmn:messageFlow id="MessageFlow_Lieferung" name="Lieferung" sourceRef="Participant_Lieferant" targetRef="UserTask_WareneingangPruefen"/>
+  </bpmn:collaboration>
+  <bpmn:process id="ZelleEinrichten" name="Zelle einrichten" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Wertschöpfung der Greifwerk GmbH: vom übergebenen Auftrag bis zur abgenommenen und übergebenen Roboterzelle.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Projektleitung" name="Projektleitung">
+        <bpmn:flowNodeRef>StartEvent_AuftragUebergeben</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_ProjektPlanen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CallActivity_Inbetriebnahme</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AbnahmeWiederholen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_AbnahmeDurchfuehren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AbnahmeBestanden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_UebergabeprotokollSenden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Vertragsart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_VertragsartZusammenfuehren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZelleUebergeben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Anwendungstechnik" name="Anwendungstechnik">
+        <bpmn:flowNodeRef>ScriptTask_GithubIssueAnlegen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_ZelleAuslegen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_RoboterprogrammErstellen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelEnde</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_MaengelBeheben</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Einkauf" name="Einkauf">
+        <bpmn:flowNodeRef>UserTask_KomponentenBestellen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_WareneingangWiederholen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_WareneingangPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_LieferungVollstaendig</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Buchhaltung" name="Buchhaltung">
+        <bpmn:flowNodeRef>UserTask_SchlussrechnungStellen</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_AuftragUebergeben" name="Auftrag übergeben" camunda:formRef="Zelle_Start" camunda:formRefBinding="latest">
+      <bpmn:documentation>Startformular „Auftrag“. Die Projektleitung übernimmt den angenommenen Auftrag aus dem Prozess Anfrage bearbeiten.</bpmn:documentation>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="UserTask_ProjektPlanen" name="Projekt planen" camunda:candidateGroups="projektleitung" camunda:formRef="Zelle_ProjektPlanen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Auftrag prüfen, Montage- und Abnahmetermin mit dem Kunden abstimmen und den Ansprechpartner vor Ort eintragen. Danach legt der Workflow das GitHub-Issue für das Roboterprogramm an.</bpmn:documentation>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:scriptTask id="ScriptTask_GithubIssueAnlegen" name="GitHub-Issue für das Roboterprogramm anlegen" scriptFormat="javascript" camunda:resource="deployment://githubIssueAnlegen.js">
+      <bpmn:documentation>REST-Anbindung GitHub (JavaScript-Task). Skript scripts/githubIssueAnlegen.js: legt per POST /repos/{GITHUB_REPO}/issues ein Issue für das Programm dieser Zelle an und speichert githubIssueNummer, githubIssueUrl und githubIssueStatus. Token und Repository kommen aus den Umgebungsvariablen GITHUB_TOKEN und GITHUB_REPO. Ein Fehler des Dienstes bricht den Prozess nicht ab, er steht in githubIssueStatus.</bpmn:documentation>
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:userTask id="UserTask_ZelleAuslegen" name="Zelle auslegen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_ZelleAuslegen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Roboterzelle für die Aufgabe des Kunden auslegen: Traglast und Greifer wählen, Seriennummer vergeben, Soll-Taktzeit festlegen und die Stückliste für den Einkauf schreiben. Das GitHub-Issue für das Roboterprogramm ist verlinkt.</bpmn:documentation>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_ParallelStart">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="UserTask_RoboterprogrammErstellen" name="Roboterprogramm erstellen und testen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_RoboterprogrammErstellenUndTesten" camunda:formRefBinding="latest">
+      <bpmn:documentation>Roboterprogramm im Repository zum GitHub-Issue erstellen und an der Vorführzelle in der Werkstatt mit Musterteilen testen. Programmversion, gemessene Taktzeit und Testergebnis eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UserTask_KomponentenBestellen" name="Komponenten bestellen" camunda:candidateGroups="einkauf" camunda:formRef="Zelle_KomponentenBestellen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Komponenten laut Stückliste beim Lieferanten bestellen, bei Schutzzaun auch Zaun und Türverriegelung. Der Liefertermin muss vor dem Montagetermin liegen. Bestellnummer und Liefertermin eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UserTask_WareneingangPruefen" name="Wareneingang prüfen" camunda:candidateGroups="einkauf" camunda:formRef="Zelle_WareneingangPruefen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Lieferung mit Bestellung und Stückliste abgleichen und auf Schäden prüfen. Ist sie vollständig und unbeschädigt, das Häkchen setzen; dann ist die Zelle bereit für die Montage beim Kunden. Sonst ohne Häkchen abschließen, beim Lieferanten reklamieren und die Nachlieferung erneut prüfen.</bpmn:documentation>
+      <bpmn:incoming>Flow_WE_pruefen</bpmn:incoming>
+      <bpmn:outgoing>Flow_WE_entscheiden</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_WareneingangWiederholen">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:incoming>Flow_WE_nein</bpmn:incoming>
+      <bpmn:outgoing>Flow_WE_pruefen</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_WE_pruefen" sourceRef="Gateway_WareneingangWiederholen" targetRef="UserTask_WareneingangPruefen"/>
+    <bpmn:sequenceFlow id="Flow_WE_entscheiden" sourceRef="UserTask_WareneingangPruefen" targetRef="Gateway_LieferungVollstaendig"/>
+    <bpmn:exclusiveGateway id="Gateway_LieferungVollstaendig" name="Lieferung vollständig?">
+      <bpmn:incoming>Flow_WE_entscheiden</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WE_nein</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_WE_nein" name="nein" sourceRef="Gateway_LieferungVollstaendig" targetRef="Gateway_WareneingangWiederholen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${lieferungVollstaendig != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:parallelGateway id="Gateway_ParallelEnde">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:callActivity id="CallActivity_Inbetriebnahme" name="Inbetriebnahme beim Kunden" calledElement="InbetriebnahmeBeimKunden">
+      <bpmn:documentation>Ruft den Subprozess InbetriebnahmeBeimKunden auf. Übergibt Auftrags-, Kunden- und Zellendaten und übernimmt Montage-, Prüf-, Probelauf- und Schulungsdaten sowie den Status des GitHub-Issues (githubIssueStatus).</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:in source="auftragsNummer" target="auftragsNummer"/>
+        <camunda:in source="kundenNummer" target="kundenNummer"/>
+        <camunda:in source="firmenName" target="firmenName"/>
+        <camunda:in source="einsatzort" target="einsatzort"/>
+        <camunda:in source="ansprechpartnerVorOrt" target="ansprechpartnerVorOrt"/>
+        <camunda:in source="ansprechpartnerTelefon" target="ansprechpartnerTelefon"/>
+        <camunda:in source="montageTermin" target="montageTermin"/>
+        <camunda:in source="aufgabenArt" target="aufgabenArt"/>
+        <camunda:in source="schutzzaunNoetig" target="schutzzaunNoetig"/>
+        <camunda:in source="seriennummer" target="seriennummer"/>
+        <camunda:in source="traglastKlasse" target="traglastKlasse"/>
+        <camunda:in source="greiferArt" target="greiferArt"/>
+        <camunda:in source="taktzeitSoll" target="taktzeitSoll"/>
+        <camunda:in source="programmVersion" target="programmVersion"/>
+        <camunda:in source="githubIssueNummer" target="githubIssueNummer"/>
+        <camunda:in source="githubIssueUrl" target="githubIssueUrl"/>
+        <camunda:in source="githubIssueStatus" target="githubIssueStatus"/>
+        <camunda:out source="montiertAm" target="montiertAm"/>
+        <camunda:out source="eingespielteVersion" target="eingespielteVersion"/>
+        <camunda:out source="sicherheitsPruefungAm" target="sicherheitsPruefungAm"/>
+        <camunda:out source="taktzeitIst" target="taktzeitIst"/>
+        <camunda:out source="teileImProbelauf" target="teileImProbelauf"/>
+        <camunda:out source="ausschussTeile" target="ausschussTeile"/>
+        <camunda:out source="geschulteBediener" target="geschulteBediener"/>
+        <camunda:out source="schulungAm" target="schulungAm"/>
+        <camunda:out source="githubIssueStatus" target="githubIssueStatus"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Gateway_AbnahmeWiederholen">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_AbnahmeDurchfuehren" name="Abnahme mit dem Kunden durchführen" camunda:candidateGroups="projektleitung" camunda:formRef="Zelle_AbnahmeMitDemKundenDurchfuehren" camunda:formRefBinding="latest">
+      <bpmn:documentation>Zelle gemeinsam mit dem Kunden gegen den Auftrag abnehmen: Taktzeit, Sicherheitsprüfung und Schulung kontrollieren. Angeben, ob die Abnahme bestanden ist; sonst die Mängel beschreiben.</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_AbnahmeBestanden" name="Abnahme bestanden?">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_MaengelBeheben" name="Mängel beheben" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_MaengelBeheben" camunda:formRefBinding="latest">
+      <bpmn:documentation>Mängel aus der Abnahme an der Zelle beheben, bei Bedarf das Roboterprogramm anpassen. Maßnahme und Datum eintragen; danach wird die Abnahme wiederholt.</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="SendTask_UebergabeprotokollSenden" name="Übergabeprotokoll an den Kunden senden" camunda:type="external" camunda:topic="sendEmail">
+      <bpmn:documentation>E-Mail-Task (External, Topic sendEmail). Der Execution Listener setzt to, subject und mailText mit den Daten aus Abnahme, Probelauf und Schulung.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="javascript">var seriennummer = execution.getVariable("seriennummer");
+var d = String(execution.getVariable("abnahmeAm"));
+var abnahmeAm = d.substring(8, 10) + "." + d.substring(5, 7) + "." + d.substring(0, 4);
+var mailText = "Guten Tag,\n\n"
+ + "Ihre Roboterzelle " + seriennummer + " ist abgenommen und an Sie übergeben.\n\n"
+ + "Übergabeprotokoll\n"
+ + "Auftrag: " + execution.getVariable("auftragsNummer") + "\n"
+ + "Abnahme am: " + abnahmeAm + "\n"
+ + "Programmversion: " + execution.getVariable("eingespielteVersion") + "\n"
+ + "Taktzeit: " + execution.getVariable("taktzeitIst") + " s (Soll " + execution.getVariable("taktzeitSoll") + " s)\n"
+ + "Geschulte Bediener: " + execution.getVariable("geschulteBediener") + "\n\n"
+ + "Bei Störungen erreichen Sie unseren Service über die Service-Hotline; bitte geben Sie die Seriennummer an.\n\n"
+ + "Mit freundlichen Grüßen\nProjektleitung der Greifwerk GmbH";
+execution.setVariable("to", execution.getVariable("kundenEmail"));
+execution.setVariable("subject", "Übergabeprotokoll Roboterzelle " + seriennummer);
+execution.setVariable("mailText", mailText);</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="Gateway_Vertragsart" name="Vertragsart?">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_SchlussrechnungStellen" name="Schlussrechnung stellen" camunda:candidateGroups="buchhaltung" camunda:formRef="Zelle_SchlussrechnungStellen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Schlussrechnung über den Kaufpreis der abgenommenen Zelle erstellen und an den Kunden senden. Rechnungsnummer, Betrag und Datum eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_VertragsartZusammenfuehren">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_ZelleUebergeben" name="Zelle übergeben">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_AuftragUebergeben" targetRef="UserTask_ProjektPlanen"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="UserTask_ProjektPlanen" targetRef="ScriptTask_GithubIssueAnlegen"/>
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="ScriptTask_GithubIssueAnlegen" targetRef="UserTask_ZelleAuslegen"/>
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="UserTask_ZelleAuslegen" targetRef="Gateway_ParallelStart"/>
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="Gateway_ParallelStart" targetRef="UserTask_RoboterprogrammErstellen"/>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Gateway_ParallelStart" targetRef="UserTask_KomponentenBestellen"/>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="UserTask_KomponentenBestellen" targetRef="Gateway_WareneingangWiederholen"/>
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="UserTask_RoboterprogrammErstellen" targetRef="Gateway_ParallelEnde"/>
+    <bpmn:sequenceFlow id="Flow_09" name="ja" sourceRef="Gateway_LieferungVollstaendig" targetRef="Gateway_ParallelEnde">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${lieferungVollstaendig == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Gateway_ParallelEnde" targetRef="CallActivity_Inbetriebnahme"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="CallActivity_Inbetriebnahme" targetRef="Gateway_AbnahmeWiederholen"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_AbnahmeWiederholen" targetRef="UserTask_AbnahmeDurchfuehren"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="UserTask_AbnahmeDurchfuehren" targetRef="Gateway_AbnahmeBestanden"/>
+    <bpmn:sequenceFlow id="Flow_14" name="nein" sourceRef="Gateway_AbnahmeBestanden" targetRef="UserTask_MaengelBeheben">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${abnahmeBestanden != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="UserTask_MaengelBeheben" targetRef="Gateway_AbnahmeWiederholen"/>
+    <bpmn:sequenceFlow id="Flow_16" name="ja" sourceRef="Gateway_AbnahmeBestanden" targetRef="SendTask_UebergabeprotokollSenden">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${abnahmeBestanden == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="SendTask_UebergabeprotokollSenden" targetRef="Gateway_Vertragsart"/>
+    <bpmn:sequenceFlow id="Flow_18" name="Kauf mit Wartungsvertrag" sourceRef="Gateway_Vertragsart" targetRef="UserTask_SchlussrechnungStellen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${vertragsart == 'wartung'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="UserTask_SchlussrechnungStellen" targetRef="Gateway_VertragsartZusammenfuehren"/>
+    <bpmn:sequenceFlow id="Flow_20" name="Miete mit Service" sourceRef="Gateway_Vertragsart" targetRef="Gateway_VertragsartZusammenfuehren">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${vertragsart == 'miete'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Gateway_VertragsartZusammenfuehren" targetRef="EndEvent_ZelleUebergeben"/>
+    <bpmn:textAnnotation id="TextAnnotation_Github">
+      <bpmn:text>REST-Aufruf an GitHub, legt ein Issue für das Roboterprogramm an</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Github" associationDirection="None" sourceRef="ScriptTask_GithubIssueAnlegen" targetRef="TextAnnotation_Github"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Wertschoepfung">
+    <bpmndi:BPMNPlane id="BPMNPlane_Wertschoepfung" bpmnElement="Collaboration_Wertschoepfung">
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="2630" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Lieferant_di" bpmnElement="Participant_Lieferant" isHorizontal="true">
+        <dc:Bounds x="150" y="850" width="2630" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Greifwerk_di" bpmnElement="Participant_Greifwerk" isHorizontal="true">
+        <dc:Bounds x="150" y="160" width="2630" height="630"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Projektleitung_di" bpmnElement="Lane_Projektleitung" isHorizontal="true">
+        <dc:Bounds x="180" y="160" width="2600" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Anwendungstechnik_di" bpmnElement="Lane_Anwendungstechnik" isHorizontal="true">
+        <dc:Bounds x="180" y="330" width="2600" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Einkauf_di" bpmnElement="Lane_Einkauf" isHorizontal="true">
+        <dc:Bounds x="180" y="500" width="2600" height="150"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Buchhaltung_di" bpmnElement="Lane_Buchhaltung" isHorizontal="true">
+        <dc:Bounds x="180" y="650" width="2600" height="140"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_AuftragUebergeben_di" bpmnElement="StartEvent_AuftragUebergeben">
+        <dc:Bounds x="242" y="227" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="268.0" width="60" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ProjektPlanen_di" bpmnElement="UserTask_ProjektPlanen">
+        <dc:Bounds x="325" y="205" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ScriptTask_GithubIssueAnlegen_di" bpmnElement="ScriptTask_GithubIssueAnlegen">
+        <dc:Bounds x="495" y="375" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ZelleAuslegen_di" bpmnElement="UserTask_ZelleAuslegen">
+        <dc:Bounds x="705" y="375" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelStart_di" bpmnElement="Gateway_ParallelStart">
+        <dc:Bounds x="885" y="390" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_RoboterprogrammErstellen_di" bpmnElement="UserTask_RoboterprogrammErstellen">
+        <dc:Bounds x="1060" y="375" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_KomponentenBestellen_di" bpmnElement="UserTask_KomponentenBestellen">
+        <dc:Bounds x="975" y="535" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_WareneingangPruefen_di" bpmnElement="UserTask_WareneingangPruefen">
+        <dc:Bounds x="1295" y="535" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelEnde_di" bpmnElement="Gateway_ParallelEnde">
+        <dc:Bounds x="1465" y="390" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallActivity_Inbetriebnahme_di" bpmnElement="CallActivity_Inbetriebnahme">
+        <dc:Bounds x="1565" y="205" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AbnahmeWiederholen_di" bpmnElement="Gateway_AbnahmeWiederholen" isMarkerVisible="true">
+        <dc:Bounds x="1750" y="220" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_AbnahmeDurchfuehren_di" bpmnElement="UserTask_AbnahmeDurchfuehren">
+        <dc:Bounds x="1845" y="205" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AbnahmeBestanden_di" bpmnElement="Gateway_AbnahmeBestanden" isMarkerVisible="true">
+        <dc:Bounds x="2035" y="220" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2025" y="188.0" width="70" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_MaengelBeheben_di" bpmnElement="UserTask_MaengelBeheben">
+        <dc:Bounds x="1995" y="375" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_UebergabeprotokollSenden_di" bpmnElement="SendTask_UebergabeprotokollSenden">
+        <dc:Bounds x="2145" y="205" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Vertragsart_di" bpmnElement="Gateway_Vertragsart" isMarkerVisible="true">
+        <dc:Bounds x="2375" y="220" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2365" y="201.0" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_SchlussrechnungStellen_di" bpmnElement="UserTask_SchlussrechnungStellen">
+        <dc:Bounds x="2455" y="680" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_VertragsartZusammenfuehren_di" bpmnElement="Gateway_VertragsartZusammenfuehren" isMarkerVisible="true">
+        <dc:Bounds x="2615" y="220" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZelleUebergeben_di" bpmnElement="EndEvent_ZelleUebergeben">
+        <dc:Bounds x="2712" y="227" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2700" y="268.0" width="60" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_Github_di" bpmnElement="TextAnnotation_Github">
+        <dc:Bounds x="235" y="342" width="230" height="41"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_Github_di" bpmnElement="Association_Github">
+        <di:waypoint x="495" y="395"/>
+        <di:waypoint x="365" y="383"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="278" y="245"/>
+        <di:waypoint x="325" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="455" y="245"/>
+        <di:waypoint x="580" y="245"/>
+        <di:waypoint x="580" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="665" y="415"/>
+        <di:waypoint x="705" y="415"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="835" y="415"/>
+        <di:waypoint x="885" y="415"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="935" y="415"/>
+        <di:waypoint x="1060" y="415"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="910" y="440"/>
+        <di:waypoint x="910" y="575"/>
+        <di:waypoint x="975" y="575"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1190" y="415"/>
+        <di:waypoint x="1465" y="415"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1105" y="575"/>
+        <di:waypoint x="1200" y="575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Gateway_WareneingangWiederholen_di" bpmnElement="Gateway_WareneingangWiederholen" isMarkerVisible="true">
+        <dc:Bounds x="1200" y="550" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_WE_pruefen_di" bpmnElement="Flow_WE_pruefen">
+        <di:waypoint x="1250" y="575"/>
+        <di:waypoint x="1295" y="575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WE_entscheiden_di" bpmnElement="Flow_WE_entscheiden">
+        <di:waypoint x="1425" y="575"/>
+        <di:waypoint x="1465" y="575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Gateway_LieferungVollstaendig_di" bpmnElement="Gateway_LieferungVollstaendig" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="550" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1522" y="586" width="80" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1490" y="550"/>
+        <di:waypoint x="1490" y="440"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="503" width="13" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_WE_nein_di" bpmnElement="Flow_WE_nein">
+        <di:waypoint x="1490" y="600"/>
+        <di:waypoint x="1490" y="632"/>
+        <di:waypoint x="1225" y="632"/>
+        <di:waypoint x="1225" y="600"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1262" y="614" width="22" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1490" y="390"/>
+        <di:waypoint x="1490" y="245"/>
+        <di:waypoint x="1565" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1695" y="245"/>
+        <di:waypoint x="1750" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1800" y="245"/>
+        <di:waypoint x="1845" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1975" y="245"/>
+        <di:waypoint x="2035" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2060" y="270"/>
+        <di:waypoint x="2060" y="375"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2068" y="275" width="24" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1995" y="415"/>
+        <di:waypoint x="1775" y="415"/>
+        <di:waypoint x="1775" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="2085" y="245"/>
+        <di:waypoint x="2145" y="245"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2090" y="225" width="14" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="2315" y="245"/>
+        <di:waypoint x="2375" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="2400" y="270"/>
+        <di:waypoint x="2400" y="720"/>
+        <di:waypoint x="2455" y="720"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2408" y="285" width="140" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="2585" y="720"/>
+        <di:waypoint x="2640" y="720"/>
+        <di:waypoint x="2640" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="2425" y="245"/>
+        <di:waypoint x="2615" y="245"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="223" width="90" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="2665" y="245"/>
+        <di:waypoint x="2712" y="245"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Uebergabeprotokoll_di" bpmnElement="MessageFlow_Uebergabeprotokoll">
+        <di:waypoint x="2230" y="205"/>
+        <di:waypoint x="2230" y="100"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2236" y="110" width="160" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Rechnung_di" bpmnElement="MessageFlow_Rechnung">
+        <di:waypoint x="2555" y="680"/>
+        <di:waypoint x="2555" y="100"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2561" y="110" width="56" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Bestellung_di" bpmnElement="MessageFlow_Bestellung">
+        <di:waypoint x="1040" y="615"/>
+        <di:waypoint x="1040" y="850"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1046" y="828" width="70" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Lieferung_di" bpmnElement="MessageFlow_Lieferung">
+        <di:waypoint x="1360" y="850"/>
+        <di:waypoint x="1360" y="615"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1366" y="828" width="63" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,104 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Schlussrechnung stellen\n\n**Aufgabe:** Schlussrechnung über den Kaufpreis der abgenommenen Zelle erstellen und an den Kunden senden. Rechnungsnummer, Betrag und Datum eintragen."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_kundenNummer",
+      "key": "kundenNummer",
+      "label": "Kundennummer",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_auftragsNummer",
+      "key": "auftragsNummer",
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_angebotsPreis",
+      "key": "angebotsPreis",
+      "label": "Preis in Euro, bei Miete je Monat",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_abnahmeAm",
+      "key": "abnahmeAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Abnahme am",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_rechnungsNummer",
+      "key": "rechnungsNummer",
+      "label": "Rechnungsnummer",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    {
+      "id": "Field_rechnungsBetrag",
+      "key": "rechnungsBetrag",
+      "label": "Rechnungsbetrag in Euro",
+      "type": "number",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 0
+      }
+    },
+    {
+      "id": "Field_rechnungsDatum",
+      "key": "rechnungsDatum",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Rechnungsdatum",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_SchlussrechnungStellen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

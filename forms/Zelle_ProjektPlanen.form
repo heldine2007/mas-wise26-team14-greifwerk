@@ -1,0 +1,171 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Projekt planen\n\n**Aufgabe:** Auftrag prüfen, Montage- und Abnahmetermin mit dem Kunden abstimmen und den Ansprechpartner vor Ort eintragen. Danach legt der Workflow das GitHub-Issue für das Roboterprogramm an."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_auftragsNummer",
+      "key": "auftragsNummer",
+      "label": "Auftragsnummer",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_auftragsDatum",
+      "key": "auftragsDatum",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Auftrag erteilt am",
+      "readonly": true
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "label": "Adresse des Einsatzorts",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_aufgabenArt",
+      "key": "aufgabenArt",
+      "label": "Art der Aufgabe",
+      "type": "select",
+      "values": [
+        {
+          "label": "Palettieren",
+          "value": "palettieren"
+        },
+        {
+          "label": "Verpacken",
+          "value": "verpacken"
+        },
+        {
+          "label": "Maschinen be- und entladen",
+          "value": "beladen"
+        },
+        {
+          "label": "Teile sortieren",
+          "value": "sortieren"
+        },
+        {
+          "label": "Schrauben",
+          "value": "schrauben"
+        },
+        {
+          "label": "Sonstiges",
+          "value": "sonstiges"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_vertragsart",
+      "key": "vertragsart",
+      "label": "Vertragsart",
+      "type": "select",
+      "values": [
+        {
+          "label": "Miete mit Service",
+          "value": "miete"
+        },
+        {
+          "label": "Kauf mit Wartungsvertrag",
+          "value": "wartung"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_wunschtermin",
+      "key": "wunschtermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wunschtermin der Inbetriebnahme",
+      "readonly": true
+    },
+    {
+      "id": "Field_schutzzaunNoetig",
+      "key": "schutzzaunNoetig",
+      "label": "Schutzzaun nötig",
+      "type": "checkbox",
+      "readonly": true
+    },
+    {
+      "id": "Field_beschreibung",
+      "key": "beschreibung",
+      "label": "Beschreibung der Aufgabe",
+      "type": "textarea",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_montageTermin",
+      "key": "montageTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Montagetermin",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_abnahmeTermin",
+      "key": "abnahmeTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Abnahmetermin",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_ansprechpartnerVorOrt",
+      "key": "ansprechpartnerVorOrt",
+      "label": "Ansprechpartner vor Ort",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 100
+      }
+    },
+    {
+      "id": "Field_ansprechpartnerTelefon",
+      "key": "ansprechpartnerTelefon",
+      "label": "Telefon des Ansprechpartners",
+      "type": "textfield",
+      "validate": {
+        "required": true,
+        "minLength": 6,
+        "maxLength": 30
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_ProjektPlanen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

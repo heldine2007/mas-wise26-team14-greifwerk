@@ -1,0 +1,81 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Sicherheitsprüfung durchführen\n\n**Aufgabe:** Sicherheitsfunktionen der Zelle prüfen (Kraft- und Geschwindigkeitsbegrenzung, Not-Halt, Lichtvorhang, bei Schutzzaun die Türverriegelung). Ergebnis eintragen; bei Mängeln geht der Fall zurück an die Einrichtung."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_schutzzaunNoetig",
+      "key": "schutzzaunNoetig",
+      "label": "Schutzzaun nötig",
+      "type": "checkbox",
+      "readonly": true
+    },
+    {
+      "id": "Field_eingespielteVersion",
+      "key": "eingespielteVersion",
+      "label": "Eingespielte Programmversion",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_sicherheitsPruefungAm",
+      "key": "sicherheitsPruefungAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Sicherheitsprüfung am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_sicherheitsPruefungBestanden",
+      "key": "sicherheitsPruefungBestanden",
+      "label": "Sicherheitsprüfung bestanden",
+      "type": "checkbox"
+    },
+    {
+      "id": "Field_sicherheitsMaengel",
+      "key": "sicherheitsMaengel",
+      "label": "Mängel aus der Sicherheitsprüfung",
+      "type": "textarea",
+      "validate": {
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_SicherheitspruefungDurchfuehren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

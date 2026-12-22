@@ -1,0 +1,114 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Abnahme mit dem Kunden durchführen\n\n**Aufgabe:** Zelle gemeinsam mit dem Kunden gegen den Auftrag abnehmen: Taktzeit, Sicherheitsprüfung und Schulung kontrollieren. Angeben, ob die Abnahme bestanden ist; sonst die Mängel beschreiben."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_abnahmeTermin",
+      "key": "abnahmeTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Abnahmetermin",
+      "readonly": true
+    },
+    {
+      "id": "Field_taktzeitSoll",
+      "key": "taktzeitSoll",
+      "label": "Soll-Taktzeit in Sekunden",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_taktzeitIst",
+      "key": "taktzeitIst",
+      "label": "Ist-Taktzeit in Sekunden",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_sicherheitsPruefungAm",
+      "key": "sicherheitsPruefungAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Sicherheitsprüfung am",
+      "readonly": true
+    },
+    {
+      "id": "Field_geschulteBediener",
+      "key": "geschulteBediener",
+      "label": "Anzahl geschulter Bediener",
+      "type": "number",
+      "decimalDigits": 0,
+      "readonly": true
+    },
+    {
+      "id": "Field_maengelMassnahme",
+      "key": "maengelMassnahme",
+      "label": "Maßnahme zur Behebung",
+      "type": "textarea",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_abnahmeAm",
+      "key": "abnahmeAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Abnahme am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_abnahmeBestanden",
+      "key": "abnahmeBestanden",
+      "label": "Abnahme bestanden",
+      "type": "checkbox"
+    },
+    {
+      "id": "Field_abnahmeMaengel",
+      "key": "abnahmeMaengel",
+      "label": "Mängel aus der Abnahme",
+      "type": "textarea",
+      "validate": {
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_AbnahmeMitDemKundenDurchfuehren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

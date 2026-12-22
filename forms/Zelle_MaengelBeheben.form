@@ -1,0 +1,84 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Mängel beheben\n\n**Aufgabe:** Mängel aus der Abnahme an der Zelle beheben, bei Bedarf das Roboterprogramm anpassen. Maßnahme und Datum eintragen; danach wird die Abnahme wiederholt."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_ansprechpartnerVorOrt",
+      "key": "ansprechpartnerVorOrt",
+      "label": "Ansprechpartner vor Ort",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_abnahmeAm",
+      "key": "abnahmeAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Abnahme am",
+      "readonly": true
+    },
+    {
+      "id": "Field_abnahmeMaengel",
+      "key": "abnahmeMaengel",
+      "label": "Mängel aus der Abnahme",
+      "type": "textarea",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_maengelMassnahme",
+      "key": "maengelMassnahme",
+      "label": "Maßnahme zur Behebung",
+      "type": "textarea",
+      "validate": {
+        "required": true,
+        "maxLength": 500
+      }
+    },
+    {
+      "id": "Field_maengelBehobenAm",
+      "key": "maengelBehobenAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Behoben am",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_MaengelBeheben",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

@@ -1,0 +1,151 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Zelle beim Kunden montieren\n\n**Aufgabe:** Zelle am Einsatzort aufbauen, Cobot, Greifer und Sicherheitstechnik montieren und anschließen. Montagedatum und Montagezeit eintragen."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_firmenName",
+      "key": "firmenName",
+      "label": "Firma",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_einsatzort",
+      "key": "einsatzort",
+      "label": "Adresse des Einsatzorts",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_ansprechpartnerVorOrt",
+      "key": "ansprechpartnerVorOrt",
+      "label": "Ansprechpartner vor Ort",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_ansprechpartnerTelefon",
+      "key": "ansprechpartnerTelefon",
+      "label": "Telefon des Ansprechpartners",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_montageTermin",
+      "key": "montageTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Montagetermin",
+      "readonly": true
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_traglastKlasse",
+      "key": "traglastKlasse",
+      "label": "Traglast des Cobots",
+      "type": "select",
+      "values": [
+        {
+          "label": "bis 5 kg",
+          "value": "kg5"
+        },
+        {
+          "label": "bis 10 kg",
+          "value": "kg10"
+        },
+        {
+          "label": "bis 16 kg",
+          "value": "kg16"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_greiferArt",
+      "key": "greiferArt",
+      "label": "Greifer",
+      "type": "select",
+      "values": [
+        {
+          "label": "Parallelgreifer",
+          "value": "parallel"
+        },
+        {
+          "label": "Vakuumgreifer",
+          "value": "vakuum"
+        },
+        {
+          "label": "Magnetgreifer",
+          "value": "magnet"
+        }
+      ],
+      "readonly": true
+    },
+    {
+      "id": "Field_schutzzaunNoetig",
+      "key": "schutzzaunNoetig",
+      "label": "Schutzzaun nötig",
+      "type": "checkbox",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_montiertAm",
+      "key": "montiertAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Montiert am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_montageStunden",
+      "key": "montageStunden",
+      "label": "Montagezeit in Stunden",
+      "type": "number",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 1,
+        "max": 80
+      }
+    },
+    {
+      "id": "Field_montageBemerkung",
+      "key": "montageBemerkung",
+      "label": "Bemerkung zur Montage",
+      "type": "textarea",
+      "validate": {
+        "maxLength": 500
+      }
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_ZelleBeimKundenMontieren",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

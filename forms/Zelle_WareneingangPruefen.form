@@ -1,0 +1,81 @@
+{
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "## Wareneingang prüfen\n\n**Aufgabe:** Lieferung mit Bestellung und Stückliste abgleichen und auf Schäden prüfen. Erst abschließen, wenn alle Teile da sind; dann ist die Zelle bereit für die Montage beim Kunden."
+    },
+    {
+      "id": "Text_2",
+      "type": "text",
+      "text": "#### Angaben aus dem Prozess"
+    },
+    {
+      "id": "Field_seriennummer",
+      "key": "seriennummer",
+      "label": "Seriennummer der Roboterzelle",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_bestellNummer",
+      "key": "bestellNummer",
+      "label": "Bestellnummer beim Lieferanten",
+      "type": "textfield",
+      "readonly": true
+    },
+    {
+      "id": "Field_liefertermin",
+      "key": "liefertermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Liefertermin",
+      "readonly": true
+    },
+    {
+      "id": "Field_montageTermin",
+      "key": "montageTermin",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Montagetermin",
+      "readonly": true
+    },
+    {
+      "id": "Field_stueckliste",
+      "key": "stueckliste",
+      "label": "Stückliste für den Einkauf",
+      "type": "textarea",
+      "readonly": true
+    },
+    {
+      "id": "Text_3",
+      "type": "text",
+      "text": "#### Eingaben"
+    },
+    {
+      "id": "Field_wareneingangAm",
+      "key": "wareneingangAm",
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Wareneingang am",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Field_lieferungVollstaendig",
+      "key": "lieferungVollstaendig",
+      "label": "Lieferung vollständig und unbeschädigt",
+      "type": "checkbox"
+    }
+  ],
+  "type": "default",
+  "id": "Zelle_WareneingangPruefen",
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.23.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 16
+}

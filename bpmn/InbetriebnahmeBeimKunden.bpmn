@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_InbetriebnahmeBeimKunden" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.52.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.23.0">
+  <bpmn:collaboration id="Collaboration_Inbetriebnahme">
+    <bpmn:participant id="Participant_Greifwerk" name="Greifwerk GmbH" processRef="InbetriebnahmeBeimKunden"/>
+  </bpmn:collaboration>
+  <bpmn:process id="InbetriebnahmeBeimKunden" name="Inbetriebnahme beim Kunden" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:documentation>Subprozess der Wertschöpfung, aufgerufen als Call Activity aus Zelle einrichten. Ein- und Ausgabevariablen sind an der Call Activity hinterlegt.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Anwendungstechnik" name="Anwendungstechnik">
+        <bpmn:flowNodeRef>Gateway_EinrichtungWiederholen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_ProgrammEinspielen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_SicherheitPruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SicherheitBestanden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_ProbelaufDurchfuehren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ScriptTask_GithubIssueSchliessen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_InbetriebnahmeAbgeschlossen</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Servicetechniker" name="Servicetechniker">
+        <bpmn:flowNodeRef>StartEvent_InbetriebnahmeGestartet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_ZelleMontieren</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UserTask_BedienerSchulen</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_InbetriebnahmeGestartet" name="Inbetriebnahme gestartet">
+      <bpmn:documentation>Start über die Call Activity „Inbetriebnahme beim Kunden“ im Prozess Zelle einrichten; die Daten kommen als Eingabevariablen.</bpmn:documentation>
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="UserTask_ZelleMontieren" name="Zelle beim Kunden montieren" camunda:candidateGroups="servicetechniker" camunda:formRef="Zelle_ZelleBeimKundenMontieren" camunda:formRefBinding="latest">
+      <bpmn:documentation>Zelle am Einsatzort aufbauen, Cobot, Greifer und Sicherheitstechnik montieren und anschließen. Montagedatum und Montagezeit eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_EinrichtungWiederholen">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_ProgrammEinspielen" name="Roboterprogramm einspielen und einrichten" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_RoboterprogrammEinspielenUndEinrichten" camunda:formRefBinding="latest">
+      <bpmn:documentation>Getestetes Roboterprogramm aus dem Repository auf die Steuerung spielen, die Positionen an der Zelle einteachen und die eingespielte Version eintragen. Nach einer nicht bestandenen Sicherheitsprüfung hier die Mängel beheben.</bpmn:documentation>
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UserTask_SicherheitPruefen" name="Sicherheitsprüfung durchführen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_SicherheitspruefungDurchfuehren" camunda:formRefBinding="latest">
+      <bpmn:documentation>Sicherheitsfunktionen der Zelle prüfen (Kraft- und Geschwindigkeitsbegrenzung, Not-Halt, Lichtvorhang, bei Schutzzaun die Türverriegelung). Ergebnis eintragen; bei Mängeln geht der Fall zurück an die Einrichtung.</bpmn:documentation>
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_SicherheitBestanden" name="Sicherheitsprüfung bestanden?">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_ProbelaufDurchfuehren" name="Probelauf mit Serienteilen durchführen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Zelle_ProbelaufMitSerienteilenDurchfuehren" camunda:formRefBinding="latest">
+      <bpmn:documentation>Zelle mit Serienteilen des Kunden im laufenden Betrieb testen. Ist-Taktzeit, Anzahl der Teile und Ausschuss eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="UserTask_BedienerSchulen" name="Bediener schulen" camunda:candidateGroups="servicetechniker" camunda:formRef="Zelle_BedienerSchulen" camunda:formRefBinding="latest">
+      <bpmn:documentation>Bediener des Kunden an der Zelle schulen: Starten, Paletten wechseln, Störungen quittieren und Service-Hotline. Anzahl der Teilnehmer, Datum und Inhalte eintragen.</bpmn:documentation>
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:scriptTask id="ScriptTask_GithubIssueSchliessen" name="GitHub-Issue mit Inbetriebnahmedaten schließen" scriptFormat="javascript" camunda:resource="deployment://githubIssueSchliessen.js">
+      <bpmn:documentation>REST-Anbindung GitHub (JavaScript-Task). Skript scripts/githubIssueSchliessen.js: schreibt Seriennummer, eingespielte Programmversion, Montage- und Prüfdatum, Taktzeit, Probelauf und Schulung als Kommentar in das Issue githubIssueNummer und schließt es (POST .../comments, PATCH state = closed). Ergebnis in githubIssueStatus; ohne Issue-Nummer oder bei einem Fehler des Dienstes läuft der Subprozess weiter.</bpmn:documentation>
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="EndEvent_InbetriebnahmeAbgeschlossen" name="Inbetriebnahme abgeschlossen">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_InbetriebnahmeGestartet" targetRef="UserTask_ZelleMontieren"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="UserTask_ZelleMontieren" targetRef="Gateway_EinrichtungWiederholen"/>
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Gateway_EinrichtungWiederholen" targetRef="UserTask_ProgrammEinspielen"/>
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="UserTask_ProgrammEinspielen" targetRef="UserTask_SicherheitPruefen"/>
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="UserTask_SicherheitPruefen" targetRef="Gateway_SicherheitBestanden"/>
+    <bpmn:sequenceFlow id="Flow_06" name="nein" sourceRef="Gateway_SicherheitBestanden" targetRef="Gateway_EinrichtungWiederholen">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${sicherheitsPruefungBestanden != true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_07" name="ja" sourceRef="Gateway_SicherheitBestanden" targetRef="UserTask_ProbelaufDurchfuehren">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${sicherheitsPruefungBestanden == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="UserTask_ProbelaufDurchfuehren" targetRef="UserTask_BedienerSchulen"/>
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="UserTask_BedienerSchulen" targetRef="ScriptTask_GithubIssueSchliessen"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="ScriptTask_GithubIssueSchliessen" targetRef="EndEvent_InbetriebnahmeAbgeschlossen"/>
+    <bpmn:textAnnotation id="TextAnnotation_Github">
+      <bpmn:text>REST-Aufruf an GitHub: Kommentar ins Issue, Issue schließen</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Github" associationDirection="None" sourceRef="ScriptTask_GithubIssueSchliessen" targetRef="TextAnnotation_Github"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Inbetriebnahme">
+    <bpmndi:BPMNPlane id="BPMNPlane_Inbetriebnahme" bpmnElement="Collaboration_Inbetriebnahme">
+      <bpmndi:BPMNShape id="Participant_Greifwerk_di" bpmnElement="Participant_Greifwerk" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="1540" height="340"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Anwendungstechnik_di" bpmnElement="Lane_Anwendungstechnik" isHorizontal="true">
+        <dc:Bounds x="180" y="40" width="1510" height="190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Servicetechniker_di" bpmnElement="Lane_Servicetechniker" isHorizontal="true">
+        <dc:Bounds x="180" y="230" width="1510" height="150"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_InbetriebnahmeGestartet_di" bpmnElement="StartEvent_InbetriebnahmeGestartet">
+        <dc:Bounds x="232" y="287" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="215" y="328.0" width="70" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ZelleMontieren_di" bpmnElement="UserTask_ZelleMontieren">
+        <dc:Bounds x="315" y="265" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EinrichtungWiederholen_di" bpmnElement="Gateway_EinrichtungWiederholen" isMarkerVisible="true">
+        <dc:Bounds x="505" y="130" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ProgrammEinspielen_di" bpmnElement="UserTask_ProgrammEinspielen">
+        <dc:Bounds x="605" y="115" width="170" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_SicherheitPruefen_di" bpmnElement="UserTask_SicherheitPruefen">
+        <dc:Bounds x="825" y="115" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SicherheitBestanden_di" bpmnElement="Gateway_SicherheitBestanden" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="130" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="985" y="185.0" width="110" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ProbelaufDurchfuehren_di" bpmnElement="UserTask_ProbelaufDurchfuehren">
+        <dc:Bounds x="1115" y="115" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_BedienerSchulen_di" bpmnElement="UserTask_BedienerSchulen">
+        <dc:Bounds x="1265" y="265" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ScriptTask_GithubIssueSchliessen_di" bpmnElement="ScriptTask_GithubIssueSchliessen">
+        <dc:Bounds x="1415" y="115" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_InbetriebnahmeAbgeschlossen_di" bpmnElement="EndEvent_InbetriebnahmeAbgeschlossen">
+        <dc:Bounds x="1602" y="137" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1580" y="178.0" width="80" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_Github_di" bpmnElement="TextAnnotation_Github">
+        <dc:Bounds x="1255" y="54" width="150" height="54"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_Github_di" bpmnElement="Association_Github">
+        <di:waypoint x="1415" y="130"/>
+        <di:waypoint x="1355" y="108"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="268" y="305"/>
+        <di:waypoint x="315" y="305"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="445" y="305"/>
+        <di:waypoint x="530" y="305"/>
+        <di:waypoint x="530" y="180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="555" y="155"/>
+        <di:waypoint x="605" y="155"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="775" y="155"/>
+        <di:waypoint x="825" y="155"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="955" y="155"/>
+        <di:waypoint x="1015" y="155"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="1040" y="130"/>
+        <di:waypoint x="1040" y="70"/>
+        <di:waypoint x="530" y="70"/>
+        <di:waypoint x="530" y="130"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1048" y="74" width="24" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1065" y="155"/>
+        <di:waypoint x="1115" y="155"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1070" y="135" width="14" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1245" y="155"/>
+        <di:waypoint x="1330" y="155"/>
+        <di:waypoint x="1330" y="265"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1395" y="305"/>
+        <di:waypoint x="1480" y="305"/>
+        <di:waypoint x="1480" y="195"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1545" y="155"/>
+        <di:waypoint x="1602" y="155"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
