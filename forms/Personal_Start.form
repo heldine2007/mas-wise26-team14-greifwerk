@@ -10,14 +10,22 @@
       "type": "number",
       "id": "Field_stellenId",
       "key": "stellenId",
-      "validate": { "required": true, "min": 1 }
+      "validate": {
+        "required": true,
+        "min": 1000,
+        "max": 9999
+      }
     },
     {
       "label": "Stellentitel",
       "type": "textfield",
       "id": "Field_stellenTitel",
       "key": "stellenTitel",
-      "validate": { "required": true }
+      "validate": {
+        "required": true,
+        "minLength": 3,
+        "maxLength": 100
+      }
     },
     {
       "values": [
@@ -62,14 +70,22 @@
       "type": "textarea",
       "id": "Field_qualifikation",
       "key": "qualifikation",
-      "validate": { "required": true }
+      "validate": {
+        "required": true,
+        "minLength": 10,
+        "maxLength": 500
+      }
     },
     {
       "label": "Aufgabenbeschreibung",
       "type": "textarea",
       "id": "Field_aufgabenBeschreibung",
       "key": "aufgabenBeschreibung",
-      "validate": { "required": true }
+      "validate": {
+        "required": true,
+        "minLength": 10,
+        "maxLength": 1000
+      }
     },
     {
       "label": "Dringende Besetzung?",
