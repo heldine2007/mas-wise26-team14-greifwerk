@@ -33,13 +33,10 @@
       <bpmn:documentation>Startformular „Anfrage“. Der Vertrieb erfasst die Anfrage des Kunden. Anfragen aus einer Tabelle startet der Tasklist-Bot (Aufgabe 3B).</bpmn:documentation>
       <bpmn:outgoing>Flow_01</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_FahrzeitBerechnen" name="Fahrzeit zum Kunden berechnen" scriptFormat="javascript">
+    <bpmn:scriptTask id="ScriptTask_FahrzeitBerechnen" name="Fahrzeit zum Kunden berechnen" scriptFormat="javascript" camunda:resource="deployment://openrouteserviceFahrzeit.js">
       <bpmn:documentation>REST-Anbindung Kartendienst openrouteservice (JavaScript-Task, Geocoding und Directions). Berechnet aus dem Einsatzort die Fahrzeit und die Entfernung ab Greifwerk und speichert fahrzeitMinuten und entfernungKm.</bpmn:documentation>
       <bpmn:incoming>Flow_01</bpmn:incoming>
       <bpmn:outgoing>Flow_02</bpmn:outgoing>
-      <bpmn:script>// Aufgabe 3: REST-Aufruf an openrouteservice mit dem Einsatzort als Ziel.
-// Eingabe: einsatzort
-// Ergebnis: fahrzeitMinuten, entfernungKm</bpmn:script>
     </bpmn:scriptTask>
     <bpmn:userTask id="UserTask_MachbarkeitPruefen" name="Machbarkeit prüfen" camunda:candidateGroups="anwendungstechnik" camunda:formRef="Anfrage_MachbarkeitPruefen" camunda:formRefBinding="deployment">
       <bpmn:documentation>Prüfen, ob sich die Aufgabe des Kunden mit einem Cobot lösen lässt. Fahrzeit und Entfernung zeigen, ob der Einsatzort im Einsatzgebiet liegt. Ergebnis der Machbarkeitsprüfung eintragen und angeben, ob die Automatisierung machbar ist.</bpmn:documentation>

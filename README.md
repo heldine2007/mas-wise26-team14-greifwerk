@@ -145,6 +145,17 @@ Für die Anbindung externer REST-Dienste (*openrouteservice*, *GitHub REST-API*,
    * Der Script Task ruft `https://api.github.com/users/<repoOwner>` per `GET` auf und schreibt die Werte in die Prozessvariablen `restStatusCode` (`200`), `githubName` und `publicReposCount`.
    * Diese Werte sind direkt im anschließenden User Task **„REST-Antwort prüfen“** sowie im **Camunda Cockpit** (`http://localhost:8080/camunda/app/cockpit/`) unter *Process Variables* sichtbar.
 
+### openrouteservice in `AnfrageBearbeiten` (S1, AP-38)
+
+* **Skript:** `openrouteserviceFahrzeit.js` sucht die Koordinaten zum `einsatzort` (Geocoding) und berechnet die Fahrt mit dem Auto vom Standort der Greifwerk GmbH in Berlin-Oberschöneweide dorthin (Directions)
+* **Ergebnis:** `fahrzeitMinuten` und `entfernungKm`, auf ganze Zahlen gerundet, und `fahrzeitStatus`. Fahrzeit und Entfernung stehen in der Maske „Machbarkeit prüfen“, die Fahrzeit auch in „Angebot erstellen“, der Status nur im Cockpit
+* **API-Schlüssel:** steht nicht im Repository, sondern in der Umgebungsvariable `ORS_API_KEY`. Kostenlos nach Anmeldung auf `https://account.heigit.org`. Sie muss gesetzt sein, bevor Camunda Run startet
+  * macOS/Linux: `export ORS_API_KEY=...` und danach im selben Terminal `./start.sh`
+  * Windows: `set ORS_API_KEY=...` und danach in derselben Eingabeaufforderung `start.bat`
+* **Adresse des Dienstes:** `https://api.heigit.org`. Die frühere Adresse `api.openrouteservice.org` ist seit November 2026 abgeschaltet
+* **Ohne Schlüssel, ohne Netz oder bei unbekannter Adresse** läuft der Prozess trotzdem bis zum Ende. Fahrzeit und Entfernung bleiben leer, in `fahrzeitStatus` steht der Grund, zum Beispiel `Fahrzeit nicht berechnet (ORS_API_KEY ist nicht gesetzt)`
+* **Deployment:** unter **Include additional files** die fünf Dateien `Anfrage_*.form` und `openrouteserviceFahrzeit.js` mitgeben. Fehlt das Skript, lässt sich der Prozess nicht starten
+
 ### Slack in `StoerungBearbeiten` (S3, AP-43)
 
 * **Skripte:** `slackBereitschaftAlarmieren.js` postet die Störung in den Kanal `#bereitschaft` (`chat.postMessage`) und holt den Link zur Nachricht (`chat.getPermalink`). `slackLoesungMelden.js` antwortet im selben Thread mit der Maßnahme
