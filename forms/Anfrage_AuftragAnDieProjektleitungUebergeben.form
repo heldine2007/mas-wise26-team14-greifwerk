@@ -26,6 +26,13 @@
       "disabled": true
     },
     {
+      "id": "Field_kundenEmail",
+      "key": "kundenEmail",
+      "type": "textfield",
+      "label": "E-Mail des Ansprechpartners",
+      "disabled": true
+    },
+    {
       "id": "Field_einsatzort",
       "key": "einsatzort",
       "type": "textfield",
