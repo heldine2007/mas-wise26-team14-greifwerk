@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lieferantenportal</title>
+<style>
+  :root {
+    --blau: #1f3a5f;
+    --blau-hell: #e8eef6;
+    --rand: #c9d3df;
+    --text: #1b1b1b;
+    --grau: #5b6573;
+    --rot: #b3261e;
+    --gruen: #1e6b3a;
+    --gruen-hell: #e6f3ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: #f4f6f9;
+  }
+  header {
+    background: var(--blau);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .marke { font-size: 20px; font-weight: bold; }
+  .marke span { font-size: 15px; font-weight: normal; opacity: .85; margin-left: 8px; }
+  .konto { font-size: 13px; opacity: .9; }
+  main {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    gap: 20px;
+  }
+  .karte {
+    background: #fff;
+    border: 1px solid var(--rand);
+    border-radius: 6px;
+    padding: 20px 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .feld { display: grid; gap: 4px; margin-bottom: 14px; max-width: 360px; }
+  label { font-size: 14px; font-weight: bold; }
+  input {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid #9aa7b6;
+    border-radius: 4px;
+  }
+  input:focus { outline: 2px solid #5b8bd0; outline-offset: 1px; }
+  input:disabled { background: #eef1f5; color: #444; }
+  .hinweis { color: var(--grau); font-size: 13px; min-height: 1.2em; margin: -6px 0 14px; }
+  button {
+    font: inherit;
+    padding: 9px 18px;
+    border: 1px solid var(--blau);
+    border-radius: 4px;
+    background: var(--blau);
+    color: #fff;
+    cursor: pointer;
+  }
+  button.zweit { background: #fff; color: var(--blau); }
+  button:disabled { opacity: .55; cursor: default; }
+  #status { color: var(--grau); margin: 12px 0 0; }
+  #fehler { color: var(--rot); font-weight: bold; margin: 12px 0 0; }
+  #bestaetigung { background: var(--gruen-hell); border-color: #9cc8aa; }
+  #bestaetigung h2 { color: var(--gruen); }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 18px;
+    margin: 0 0 16px;
+  }
+  dt { color: var(--grau); }
+  dd { margin: 0; font-weight: bold; }
+  .tabelle { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--rand);
+  }
+  th { background: var(--blau-hell); }
+  .zahl { text-align: right; }
+  .leer { color: var(--grau); }
+  .uebernehmen {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--blau);
+    text-decoration: underline;
+  }
+  footer {
+    max-width: 960px;
+    margin: 0 auto 32px;
+    padding: 0 16px;
+    color: var(--grau);
+    font-size: 12px;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marke">Lieferantenportal <span>Ersatzteile für Roboterzellen</span></div>
+  <div class="konto">Kundenkonto Greifwerk GmbH, Einkauf</div>
+</header>
+
+<main>
+  <section class="karte" aria-labelledby="titel-bestellen">
+    <h1 id="titel-bestellen">Ersatzteil bestellen</h1>
+    <form id="formular" novalidate autocomplete="off">
+      <div class="feld">
+        <label for="teilenummer">Teilenummer</label>
+        <input id="teilenummer" name="teilenummer" maxlength="30" placeholder="z. B. GB-40" required>
+      </div>
+      <p id="artikel-hinweis" class="hinweis" aria-live="polite"></p>
+      <div class="feld">
+        <label for="menge">Menge</label>
+        <input id="menge" name="menge" type="number" min="1" max="20" step="1" value="1" required>
+      </div>
+      <button id="bestellen" type="submit">Bestellung absenden</button>
+      <p id="status" role="status" hidden>Bestellung wird übertragen …</p>
+      <p id="fehler" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="bestaetigung" class="karte" aria-labelledby="titel-bestaetigung" hidden>
+    <h2 id="titel-bestaetigung">Bestellung eingegangen</h2>
+    <dl>
+      <dt>Bestellnummer</dt><dd id="bestellnummer"></dd>
+      <dt>Liefertermin</dt><dd id="liefertermin"></dd>
+      <dt>Artikel</dt><dd id="artikel"></dd>
+      <dt>Menge</dt><dd id="bestellmenge"></dd>
+    </dl>
+    <button id="neue-bestellung" type="button" class="zweit">Neue Bestellung</button>
+  </section>
+
+  <section class="karte" aria-labelledby="titel-katalog">
+    <h2 id="titel-katalog">Katalog</h2>
+    <div class="tabelle">
+      <table>
+        <thead><tr><th>Teilenummer</th><th>Bezeichnung</th><th class="zahl">Lieferzeit</th></tr></thead>
+        <tbody id="katalog"></tbody>
+      </table>
+    </div>
+    <p class="hinweis" style="margin-top: 10px;">Teilenummern, die nicht im Katalog stehen, beschaffen wir gesondert, Lieferzeit 10 Werktage.</p>
+  </section>
+
+  <section class="karte" aria-labelledby="titel-verlauf">
+    <h2 id="titel-verlauf">Letzte Bestellungen</h2>
+    <div class="tabelle">
+      <table>
+        <thead>
+          <tr>
+            <th>Bestellnummer</th><th>Bestellt am</th><th>Teilenummer</th>
+            <th>Artikel</th><th class="zahl">Menge</th><th>Liefertermin</th>
+          </tr>
+        </thead>
+        <tbody id="verlauf"></tbody>
+      </table>
+    </div>
+    <p><button id="verlauf-loeschen" type="button" class="zweit">Verlauf löschen</button></p>
+  </section>
+</main>
+
+<footer>
+  Übungsseite für das MAS Workflow-Projekt, Team 14. Zielsystem des Ersatzteil-Bots im Prozess
+  „Störung bearbeiten“. Die Seite verschickt keine Daten, Bestellungen bleiben nur in diesem Browser.
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // Teilenummer, Bezeichnung, Lieferzeit in Werktagen. GB-40 ist das Beispiel aus den Mockups.
+  const KATALOG = [
+    ['GB-40', 'Greiferbacken-Satz 40 mm', 2],
+    ['GB-60', 'Greiferbacken-Satz 60 mm', 2],
+    ['VS-25', 'Vakuumsauger 25 mm mit Halter', 1],
+    ['VE-10', 'Vakuumerzeuger kompakt', 3],
+    ['GM-03', 'Gelenkmotor mit Getriebe, Achse 1 bis 3', 7],
+    ['GM-06', 'Gelenkmotor mit Getriebe, Achse 4 bis 6', 7],
+    ['NH-01', 'Not-Halt-Taster mit Gehäuse', 1],
+    ['LS-300', 'Sicherheitslaserscanner', 5],
+    ['KS-5', 'Kabelsatz Roboterarm, 5 m', 3],
+    ['NT-24', 'Netzteil 24 V für die Steuerung', 2],
+    ['TP-01', 'Bedienhandgerät mit Kabel', 10]
+  ];
+  const SONDER_TAGE = 10;
+  const MAX_TEIL = 30;      // wie maxlength im Modell
+  const MAX_MENGE = 20;     // wie im Formular „Störung aus der Ferne analysieren“, dort 1 bis 20
+  const SPEICHER = 'lieferantenportal.bestellungen';
+  const MAX_VERLAUF = 20;
+
+  const $ = (id) => document.getElementById(id);
+  const f = {
+    formular: $('formular'), teil: $('teilenummer'), menge: $('menge'), knopf: $('bestellen'),
+    hinweis: $('artikel-hinweis'), status: $('status'), fehler: $('fehler'),
+    bestaetigung: $('bestaetigung'), nummer: $('bestellnummer'), termin: $('liefertermin'),
+    artikel: $('artikel'), bestellmenge: $('bestellmenge'), neu: $('neue-bestellung'),
+    katalog: $('katalog'), verlauf: $('verlauf'), loeschen: $('verlauf-loeschen')
+  };
+  const katalog = new Map(KATALOG.map(([nr, bez, tage]) => [nr, { nr, bez, tage }]));
+
+  const zwei = (n) => String(n).padStart(2, '0');
+  const datumDe = (d) => `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const datumIso = (d) => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+  const uhrzeit = (d) => `${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
+  const werktage = (n) => (n === 1 ? '1 Werktag' : `${n} Werktage`);
+
+  // Liefertermin: heute plus Werktage, Samstag und Sonntag zählen nicht.
+  function plusWerktage(start, tage) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    let gezaehlt = 0;
+    while (gezaehlt < tage) {
+      d.setDate(d.getDate() + 1);
+      const wochentag = d.getDay();
+      if (wochentag !== 0 && wochentag !== 6) gezaehlt += 1;
+    }
+    return d;
+  }
+
+  function artikelZu(eingabe) {
+    const nr = eingabe.trim().toUpperCase();
+    return katalog.get(nr) || { nr, bez: 'Sonderbeschaffung, nicht im Katalog', tage: SONDER_TAGE, sonder: true };
+  }
+
+  function ladeVerlauf() {
+    try {
+      const roh = window.localStorage.getItem(SPEICHER);
+      const liste = roh ? JSON.parse(roh) : [];
+      return Array.isArray(liste) ? liste.filter((b) => b && typeof b === 'object') : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function speichereVerlauf(liste) {
+    try {
+      window.localStorage.setItem(SPEICHER, JSON.stringify(liste.slice(0, MAX_VERLAUF)));
+    } catch (e) {
+      // ohne Speicher funktioniert die Bestellung trotzdem
+    }
+  }
+
+  function neueBestellnummer(liste) {
+    let nummer;
+    do {
+      nummer = 'LP-' + String(Math.floor(100000 + Math.random() * 900000));
+    } while (liste.some((b) => b.bestellNummer === nummer));
+    return nummer;
+  }
+
+  function pruefe() {
+    const teil = f.teil.value.trim();
+    const mengeText = f.menge.value.trim();
+    const menge = Number(mengeText);
+    if (!teil) return { fehler: 'Bitte eine Teilenummer eintragen.', feld: f.teil };
+    if (teil.length > MAX_TEIL) return { fehler: `Die Teilenummer darf höchstens ${MAX_TEIL} Zeichen haben.`, feld: f.teil };
+    if (!mengeText || !Number.isInteger(menge) || menge < 1 || menge > MAX_MENGE) {
+      return { fehler: `Die Menge muss eine ganze Zahl von 1 bis ${MAX_MENGE} sein.`, feld: f.menge };
+    }
+    return { teil, menge };
+  }
+
+  function sperre(an) {
+    f.teil.disabled = an;
+    f.menge.disabled = an;
+    f.knopf.disabled = an;
+  }
+
+  function zeigeHinweis() {
+    const eingabe = f.teil.value.trim();
+    if (!eingabe) {
+      f.hinweis.textContent = '';
+      return;
+    }
+    const a = artikelZu(eingabe);
+    f.hinweis.textContent = a.sonder
+      ? `Nicht im Katalog, Sonderbeschaffung, Lieferzeit ${werktage(a.tage)}`
+      : `${a.bez}, Lieferzeit ${werktage(a.tage)}`;
+  }
+
+  function zelle(text, klasse) {
+    const td = document.createElement('td');
+    td.textContent = text == null ? '' : String(text);
+    if (klasse) td.className = klasse;
+    return td;
+  }
+
+  function zeigeKatalog() {
+    for (const a of katalog.values()) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'uebernehmen';
+      knopf.textContent = a.nr;
+      knopf.title = 'Teilenummer übernehmen';
+      knopf.addEventListener('click', () => {
+        if (f.teil.disabled) return;
+        f.teil.value = a.nr;
+        zeigeHinweis();
+        f.menge.focus();
+      });
+      td.appendChild(knopf);
+      tr.appendChild(td);
+      tr.appendChild(zelle(a.bez));
+      tr.appendChild(zelle(werktage(a.tage), 'zahl'));
+      f.katalog.appendChild(tr);
+    }
+  }
+
+  function zeigeVerlauf(liste) {
+    f.verlauf.textContent = '';
+    if (!liste.length) {
+      const tr = document.createElement('tr');
+      const td = zelle('Noch keine Bestellungen in diesem Browser.', 'leer');
+      td.colSpan = 6;
+      tr.appendChild(td);
+      f.verlauf.appendChild(tr);
+      return;
+    }
+    for (const b of liste.slice(0, MAX_VERLAUF)) {
+      const tr = document.createElement('tr');
+      tr.appendChild(zelle(b.bestellNummer));
+      tr.appendChild(zelle(b.bestelltAm));
+      tr.appendChild(zelle(b.teilenummer));
+      tr.appendChild(zelle(b.bezeichnung));
+      tr.appendChild(zelle(b.menge, 'zahl'));
+      tr.appendChild(zelle(b.liefertermin));
+      f.verlauf.appendChild(tr);
+    }
+  }
+
+  // Der Verlauf steht im Speicher der Seite und, wenn der Browser es erlaubt, im localStorage.
+  let verlauf = ladeVerlauf();
+
+  f.teil.addEventListener('input', zeigeHinweis);
+
+  f.formular.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (f.knopf.disabled) return;
+    f.fehler.hidden = true;
+    const eingabe = pruefe();
+    if (eingabe.fehler) {
+      f.fehler.textContent = eingabe.fehler;
+      f.fehler.hidden = false;
+      eingabe.feld.focus();
+      return;
+    }
+    sperre(true);
+    f.status.hidden = false;
+    window.setTimeout(() => {
+      const a = artikelZu(eingabe.teil);
+      const jetzt = new Date();
+      const termin = plusWerktage(jetzt, a.tage);
+      const bestellung = {
+        bestellNummer: neueBestellnummer(verlauf),
+        bestelltAm: `${datumDe(jetzt)} ${uhrzeit(jetzt)}`,
+        teilenummer: a.nr,
+        bezeichnung: a.bez,
+        menge: eingabe.menge,
+        liefertermin: datumDe(termin)
+      };
+      verlauf = [bestellung, ...verlauf].slice(0, MAX_VERLAUF);
+      speichereVerlauf(verlauf);
+
+      f.status.hidden = true;
+      f.nummer.textContent = bestellung.bestellNummer;
+      f.termin.textContent = bestellung.liefertermin;
+      f.termin.dataset.datum = datumIso(termin);
+      f.artikel.textContent = `${a.nr}, ${a.bez}`;
+      f.bestellmenge.textContent = String(eingabe.menge);
+      f.bestaetigung.hidden = false;
+      zeigeVerlauf(verlauf);
+      f.neu.focus();
+    }, 600);
+  });
+
+  f.neu.addEventListener('click', () => {
+    f.bestaetigung.hidden = true;
+    f.nummer.textContent = '';
+    f.termin.textContent = '';
+    delete f.termin.dataset.datum;
+    f.artikel.textContent = '';
+    f.bestellmenge.textContent = '';
+    sperre(false);
+    f.formular.reset();
+    f.fehler.hidden = true;
+    zeigeHinweis();
+    f.teil.focus();
+  });
+
+  f.loeschen.addEventListener('click', () => {
+    verlauf = [];
+    speichereVerlauf(verlauf);
+    zeigeVerlauf(verlauf);
+  });
+
+  zeigeKatalog();
+  zeigeVerlauf(verlauf);
+})();
+</script>
+</body>
+</html>

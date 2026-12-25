@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Bestellung absenden",
+  "Description": "Knopf, der die Bestellung absendet",
+  "Type": "Element",
+  "TaxonomyType": "Button",
+  "Id": "kh1tmw9S6EKI8_Le2UM6LQ",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/kh1tmw9S6EKI8_Le2UM6LQ",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:56:20.1896994Z",
+  "Updated": "2026-12-25T11:56:20.1896994Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

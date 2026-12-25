@@ -1,0 +1,13 @@
+{
+  "variables": {
+    "kundenNummer": { "value": 10427 },
+    "firmenName": { "value": "Mustermann Metallbau GmbH" },
+    "kundenEmail": { "value": "service-test@example.com" },
+    "seriennummer": { "value": "GW-2026-0042" },
+    "vertragsart": { "value": "wartung" },
+    "stoerungsArt": { "value": "stillstand" },
+    "produktionSteht": { "value": true },
+    "gemeldetAm": { "value": "2026-12-28" },
+    "beschreibung": { "value": "Greifer haelt das Werkstueck nicht mehr" }
+  }
+}

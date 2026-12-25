@@ -1,0 +1,45 @@
+{
+  "DisplayName": "Main",
+  "Tooltip": null,
+  "HelpLink": null,
+  "Color": null,
+  "OriginalIconFileName": null,
+  "Arguments": [
+    {
+      "Name": "in_EngineUrl",
+      "DisplayName": "in_EngineUrl",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": "http://localhost:8080/engine-rest",
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    },
+    {
+      "Name": "in_WorkerId",
+      "DisplayName": "in_WorkerId",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": "B2_ErsatzteilBot",
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    },
+    {
+      "Name": "in_Topic",
+      "DisplayName": "in_Topic",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": "ersatzteilBestellen",
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    }
+  ]
+}

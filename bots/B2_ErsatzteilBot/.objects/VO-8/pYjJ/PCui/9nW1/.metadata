@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Fehlermeldung",
+  "Description": "Fehlermeldung unter dem Bestellformular",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "9nW14R2bNUek_RRg6bEV7w",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/9nW14R2bNUek_RRg6bEV7w",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:58:19.1671965Z",
+  "Updated": "2026-12-25T11:58:19.1671965Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

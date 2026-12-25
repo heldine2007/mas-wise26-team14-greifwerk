@@ -1,0 +1,9 @@
+{
+  "variables": {
+    "ursache": { "value": "verschleiss" },
+    "diagnose": { "value": "Greiferbacken verschlissen" },
+    "ersatzteilNoetig": { "value": true },
+    "teilenummer": { "value": "GB-40" },
+    "menge": { "value": 2 }
+  }
+}

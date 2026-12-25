@@ -1,0 +1,31 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "852933d0-4359-479b-a547-78584ba1d34e",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_EngineUrl": {
+            "type": "string",
+            "x-default-expression": "\"http://localhost:8080/engine-rest\"",
+            "default": "http://localhost:8080/engine-rest"
+          },
+          "in_WorkerId": {
+            "type": "string",
+            "x-default-expression": "\"B2_ErsatzteilBot\"",
+            "default": "B2_ErsatzteilBot"
+          },
+          "in_Topic": {
+            "type": "string",
+            "x-default-expression": "\"ersatzteilBestellen\"",
+            "default": "ersatzteilBestellen"
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

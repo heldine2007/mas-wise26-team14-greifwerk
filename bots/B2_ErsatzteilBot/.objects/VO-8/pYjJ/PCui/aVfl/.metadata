@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Menge",
+  "Description": "Zahlenfeld fuer die Bestellmenge im Bestellformular",
+  "Type": "Element",
+  "TaxonomyType": "None",
+  "Id": "aVflSKnYBU-VPqiL8G0KGA",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/aVflSKnYBU-VPqiL8G0KGA",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:56:20.1351061Z",
+  "Updated": "2026-12-25T11:56:20.1351061Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

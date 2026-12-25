@@ -1,0 +1,6 @@
+{
+  "Name": "B2_ErsatzteilBot",
+  "ProjectType": "Process",
+  "Description": "Bestellt Ersatzteile aus dem Camunda-Prozess StoerungBearbeiten im Lieferantenportal",
+  "MainFile": "Main.xaml"
+}

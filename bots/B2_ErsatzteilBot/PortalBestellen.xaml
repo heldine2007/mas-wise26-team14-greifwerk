@@ -1,0 +1,201 @@
+<Activity mc:Ignorable="sap2010" x:Class="PortalBestellen" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Teilenummer" Type="InArgument(x:String)" />
+    <x:Property Name="in_Menge" Type="InArgument(x:Int32)" />
+    <x:Property Name="out_BestellNummer" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Liefertermin" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.UIAutomationNext.Enums</x:String>
+      <x:String>UiPath.UIAutomationNext.Activities</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Ersatzteil im Portal bestellen" sap2010:WorkflowViewState.IdRef="Sequence_8">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="PortalUrl" />
+      <Variable x:TypeArguments="x:String" Name="BestellNummer" />
+      <Variable x:TypeArguments="x:String" Name="TerminText" />
+      <Variable x:TypeArguments="x:String" Name="MengeText" />
+      <Variable x:TypeArguments="x:String" Name="FehlerText" />
+    </Sequence.Variables>
+    <Assign DisplayName="Adresse des Portals bestimmen" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[PortalUrl]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[New Uri(Path.Combine(Environment.CurrentDirectory, "Lieferantenportal", "index.html")).AbsoluteUri]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If DisplayName="Fehlt das Portal?" Condition="[Not File.Exists(Path.Combine(Environment.CurrentDirectory, &quot;Lieferantenportal&quot;, &quot;index.html&quot;))]" sap2010:WorkflowViewState.IdRef="If_3"><If.Then><Sequence DisplayName="Portal fehlt" sap2010:WorkflowViewState.IdRef="Sequence_9"><Throw DisplayName="Fehlendes Portal melden" Exception="[New Exception(&quot;Lieferantenportal nicht gefunden, im Projektordner fehlt Lieferantenportal/index.html&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" /></Sequence></If.Then></If><TryCatch DisplayName="Bestellung mit Fehlerbehandlung" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Bestellen und Ergebnis prüfen" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Always" DisplayName="Lieferantenportal in Chrome öffnen" HealingAgentBehavior="Disabled" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InteractionMode="Simulate" OpenMode="Always" ScopeGuid="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" Version="V2">
+            <uix:NApplicationCard.Body>
+              <ActivityAction x:TypeArguments="x:Object">
+                <ActivityAction.Argument>
+                  <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
+                </ActivityAction.Argument>
+                <Sequence DisplayName="Bestellformular ausfüllen und absenden" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Teilenummer eintragen" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_1" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" Text="[in_Teilenummer]" Version="V5">
+                    <uix:NTypeInto.Target>
+                      <uix:TargetAnchorable BrowserURL="" ContentHash="wr1KoDrWA0euvqsMirY0Wg" DesignTimeRectangle="82, 332, 360, 35" ElementType="InputBox" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='INPUT' id='teilenummer' /&gt;" Guid="aea1f99e-e2b2-42e1-908a-f8922fa26302" InformativeScreenshot="6a45a007f2891a1e921988b11d666098.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/CcD2JVvH10yeb-KxiWy82Q" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                    </uix:NTypeInto.Target>
+                  </uix:NTypeInto>
+                  <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Menge eintragen" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_2" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" Text="[in_Menge.ToString()]" Version="V5">
+                    <uix:NTypeInto.Target>
+                      <uix:TargetAnchorable BrowserURL="" ContentHash="VNRNBZL9R0WfSgD_6AHv3g" DesignTimeRectangle="82, 425, 360, 35" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='INPUT' id='menge' /&gt;" Guid="dd99a0d3-751d-4c42-a30c-1c9b23dfa674" InformativeScreenshot="c8597a882bb6d79525b62ad41d4cf6a0.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/aVflSKnYBU-VPqiL8G0KGA" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                    </uix:NTypeInto.Target>
+                  </uix:NTypeInto>
+                  <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Bestellung absenden" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NClick_1" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" Version="V5">
+                    <uix:NClick.Target>
+                      <uix:TargetAnchorable BrowserURL="" ContentHash="cc1WsoSFjk-h6_qn6aqoIg" DesignTimeRectangle="82, 474, 178, 37" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='BUTTON' id='bestellen' /&gt;" Guid="73776402-e185-4b74-8960-27ad02a60ff8" InformativeScreenshot="881a3378d51093bd5d39e390c7a6c58a.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/kh1tmw9S6EKI8_Le2UM6LQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                    </uix:NClick.Target>
+                  </uix:NClick>
+                  <uix:NCheckState DisplayName="Auf Bestellnummer warten" HealingAgentBehavior="Disabled" sap2010:WorkflowViewState.IdRef="NCheckState_1" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" Timeout="[10]" Version="V5">
+                    <uix:NCheckState.IfExists>
+                      <Sequence DisplayName="Bestätigung erschienen" sap2010:WorkflowViewState.IdRef="Sequence_1">
+                        <uix:NGetText DisplayName="Bestellnummer lesen" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" TextString="[BestellNummer]" Version="V5">
+                          <uix:NGetText.Target>
+                            <uix:TargetAnchorable BrowserURL="" ContentHash="3HdnbhUajEiojxzQdOYRIA" DesignTimeRectangle="200, 320, 760, 17" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='DD' id='bestellnummer' aaname='LP-*' /&gt;" Guid="b1d4b6a8-5840-4cd9-87ae-4a0f187189e9" InformativeScreenshot="15cc5a25f6343845e7ef457ba9208200.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/VMJe379b2kmuCJacE7I0Tg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                          </uix:NGetText.Target>
+                        </uix:NGetText>
+                        <uix:NGetText DisplayName="Liefertermin lesen" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_2" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" TextString="[TerminText]" Version="V5">
+                          <uix:NGetText.Target>
+                            <uix:TargetAnchorable BrowserURL="" ContentHash="Kbe7QRnI2EiKD9ZOy1IDgQ" DesignTimeRectangle="200, 343, 760, 17" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='DD' id='liefertermin' /&gt;" Guid="b55d67d5-f147-4a1d-b0e6-f1d318b06a74" InformativeScreenshot="61fede08cfdb44f8ccd81ce6e9c3c3b6.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/Lc56t6y0zE6deVQb8GV5Wg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                          </uix:NGetText.Target>
+                        </uix:NGetText>
+                        <uix:NGetText DisplayName="Bestellte Menge lesen" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_3" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" TextString="[MengeText]" Version="V5">
+                          <uix:NGetText.Target>
+                            <uix:TargetAnchorable BrowserURL="" ContentHash="xtUSpRBXo0eyh2lkXnen3g" DesignTimeRectangle="200, 389, 760, 17" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='DD' id='bestellmenge' /&gt;" Guid="f545ceca-30c4-450f-99ba-f706c1e35552" InformativeScreenshot="9727593c9ca53ece7eb0ac1813c53d05.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/CWjYZCyDaUWOMCG0PqWktQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                          </uix:NGetText.Target>
+                        </uix:NGetText>
+                      </Sequence>
+                    </uix:NCheckState.IfExists>
+                    <uix:NCheckState.IfNotExists>
+                      <Sequence DisplayName="Keine Bestätigung" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                        <uix:NGetText DisplayName="Fehlermeldung lesen" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_4" ScopeIdentifier="71bcc38c-cc10-47f9-9b77-0a95b6b0640e" TextString="[FehlerText]" Version="V5">
+                          <uix:NGetText.Target>
+                            <uix:TargetAnchorable BrowserURL="" ContentHash="eRiRW3wetk6HXYS5PY2clw" DesignTimeRectangle="82, 523, 878, 17" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='P' id='fehler' /&gt;" Guid="4f5c1c88-9d97-4c41-856a-97b361ab9fca" InformativeScreenshot="2b464a504dadfdaafdc99ac3b518621c.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/9nW14R2bNUek_RRg6bEV7w" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                          </uix:NGetText.Target>
+                        </uix:NGetText>
+                      </Sequence>
+                    </uix:NCheckState.IfNotExists>
+                    <uix:NCheckState.Target>
+                      <uix:TargetAnchorable BrowserURL="" ContentHash="3HdnbhUajEiojxzQdOYRIA" DesignTimeRectangle="200, 320, 760, 17" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='DD' id='bestellnummer' aaname='LP-*' /&gt;" Guid="b1d4b6a8-5840-4cd9-87ae-4a0f187189e9" InformativeScreenshot="15cc5a25f6343845e7ef457ba9208200.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/VMJe379b2kmuCJacE7I0Tg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" SearchSteps="Selector" Version="V8" WaitForReadyArgument="Interactive" />
+                    </uix:NCheckState.Target>
+                  </uix:NCheckState>
+                </Sequence>
+              </ActivityAction>
+            </uix:NApplicationCard.Body>
+            <uix:NApplicationCard.TargetApp>
+              <uix:TargetApp Area="1905, 49, 1056, 711" BrowserType="Chrome" ContentHash="E0bV26HLik27Gkw1cfH_Qw" InformativeScreenshot="f5f491ea0b086faf07ba8b6c405029d2.jpg" Reference="s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA" Selector="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" Url="[PortalUrl]" Version="V3">
+                <uix:TargetApp.SapInfo>
+                  <uix:SAPElementInfo IsSapSubsystem="False" WebAutomationFramework="Default" />
+                </uix:TargetApp.SapInfo>
+              </uix:TargetApp>
+            </uix:NApplicationCard.TargetApp>
+          </uix:NApplicationCard>
+          <If Condition="[String.IsNullOrWhiteSpace(BestellNummer)]" DisplayName="Wurde die Bestellung angenommen?" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Then>
+              <Sequence DisplayName="Bestellung abgelehnt" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <Throw DisplayName="Ablehnung melden" Exception="[New Exception(&quot;Das Portal hat nicht bestellt: &quot; &amp; If(String.IsNullOrWhiteSpace(FehlerText), &quot;keine Bestätigung innerhalb von 10 Sekunden&quot;, FehlerText.Trim()))]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <If Condition="[MengeText.Trim() &lt;&gt; in_Menge.ToString()]" DisplayName="Stimmt die bestellte Menge?" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Then>
+              <Sequence DisplayName="Falsche Menge" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                <Throw DisplayName="Falsche Menge melden" Exception="[New Exception(&quot;Menge &quot; &amp; MengeText &amp; &quot; statt &quot; &amp; in_Menge.ToString() &amp; &quot; bestellt&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Liefertermin umrechnen" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[out_Liefertermin]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[DateTime.ParseExact(TerminText.Trim(), "dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Bestellnummer zurückgeben" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[out_BestellNummer]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[BestellNummer.Trim()]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:LogMessage DisplayName="Bestellung protokollieren" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Bestellt: &quot; &amp; in_Teilenummer &amp; &quot;, Menge &quot; &amp; in_Menge.ToString() &amp; &quot;, Bestellnummer &quot; &amp; out_BestellNummer &amp; &quot;, Liefertermin &quot; &amp; out_Liefertermin]" />
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Fehler weitergeben" sap2010:WorkflowViewState.IdRef="Sequence_7">
+              <Throw DisplayName="Fehler mit Bestellnummer melden" Exception="[New Exception(If(String.IsNullOrWhiteSpace(BestellNummer), &quot;&quot;, &quot;Bestellung &quot; &amp; BestellNummer.Trim() &amp; &quot; ist ausgelöst, danach Fehler: &quot;) &amp; If(exception.Message.Contains(vbLf), &quot;Bestellseite reagiert nicht wie erwartet. &quot;, &quot;&quot;) &amp; exception.Message.Split(ControlChars.Lf)(0).Trim(), exception)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+  </Sequence>
+</Activity>

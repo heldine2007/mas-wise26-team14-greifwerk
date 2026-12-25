@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Liefertermin",
+  "Description": "Liefertermin in der Bestaetigung",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "Lc56t6y0zE6deVQb8GV5Wg",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/Lc56t6y0zE6deVQb8GV5Wg",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:58:19.0734026Z",
+  "Updated": "2026-12-25T11:58:19.0734026Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

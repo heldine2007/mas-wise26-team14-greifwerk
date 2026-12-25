@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Lieferantenportal",
+  "Description": "Bestellwebsite des Ersatzteil-Lieferanten",
+  "Type": "App",
+  "Id": "VO-8rLTMikqlLXrdlWejOQ",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/VO-8rLTMikqlLXrdlWejOQ",
+  "Created": "2026-12-25T11:56:16.9989443Z",
+  "Updated": "2026-12-25T11:56:16.9989443Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

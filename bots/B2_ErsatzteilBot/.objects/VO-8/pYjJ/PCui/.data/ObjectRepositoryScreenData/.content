@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-16"?>
+<ObjectRepositoryScreenData ContentHash="E0bV26HLik27Gkw1cfH_Qw" xmlns="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ObjectRepositoryScreenData.Data>
+    <TargetApp x:Key="TargetApp" Area="1905, 49, 1056, 711" BrowserType="Chrome" Selector="&lt;html app='chrome.exe' title='Lieferantenportal' /&gt;" Url="[PortalUrl]" Version="V3">
+      <TargetApp.SapInfo>
+        <SAPElementInfo IsSapSubsystem="False" WebAutomationFramework="Default" />
+      </TargetApp.SapInfo>
+      <imageRef attrName="InformativeScreenshot" originalValue="f5f491ea0b086faf07ba8b6c405029d2.jpg" xmlns="">0GMDpHqHxyU2JtHoUsnsXQg</imageRef>
+    </TargetApp>
+    <NInteractionMode x:Key="InteractionMode">Simulate</NInteractionMode>
+  </ObjectRepositoryScreenData.Data>
+</ObjectRepositoryScreenData>

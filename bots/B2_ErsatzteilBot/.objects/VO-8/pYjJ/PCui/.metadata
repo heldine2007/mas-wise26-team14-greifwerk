@@ -1,0 +1,17 @@
+﻿{
+  "Name": "Lieferantenportal",
+  "Description": "Bestellseite des Lieferantenportals",
+  "Type": "Screen",
+  "Id": "PCui3PsXZ0S5CdoiIJTxAA",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/pYjJlaSfT0a-kV2BpNYAdg",
+  "Created": "2026-12-25T11:56:18.511233Z",
+  "Updated": "2026-12-25T11:58:34.9663008Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ],
+  "UpdatedBy": [
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

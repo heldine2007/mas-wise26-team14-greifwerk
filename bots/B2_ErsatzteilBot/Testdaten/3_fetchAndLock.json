@@ -1,0 +1,7 @@
+{
+  "workerId": "B2_ErsatzteilBot",
+  "maxTasks": 1,
+  "topics": [
+    { "topicName": "ersatzteilBestellen", "lockDuration": 300000, "variables": ["teilenummer", "menge"] }
+  ]
+}

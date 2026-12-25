@@ -1,0 +1,6 @@
+{
+  "workerId": "B2_ErsatzteilBot",
+  "errorMessage": "Lieferantenportal meldet: Die Menge muss eine ganze Zahl von 1 bis 20 sein.",
+  "retries": 0,
+  "retryTimeout": 0
+}

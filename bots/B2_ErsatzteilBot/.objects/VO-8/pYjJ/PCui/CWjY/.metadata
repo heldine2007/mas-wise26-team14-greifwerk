@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Bestellmenge",
+  "Description": "Bestellte Menge in der Bestaetigung",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "CWjYZCyDaUWOMCG0PqWktQ",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/CWjYZCyDaUWOMCG0PqWktQ",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:58:19.1208647Z",
+  "Updated": "2026-12-25T11:58:19.1208647Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

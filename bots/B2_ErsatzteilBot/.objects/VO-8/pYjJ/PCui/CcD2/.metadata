@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Teilenummer",
+  "Description": "Eingabefeld fuer die Teilenummer im Bestellformular",
+  "Type": "Element",
+  "TaxonomyType": "Input",
+  "Id": "CcD2JVvH10yeb-KxiWy82Q",
+  "Reference": "s5qLHdZdHkqVbqxd-43Z7Q/CcD2JVvH10yeb-KxiWy82Q",
+  "ParentRef": "s5qLHdZdHkqVbqxd-43Z7Q/PCui3PsXZ0S5CdoiIJTxAA",
+  "Created": "2026-12-25T11:56:20.0799009Z",
+  "Updated": "2026-12-25T11:56:20.0799009Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.12.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
