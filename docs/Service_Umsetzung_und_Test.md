@@ -1,6 +1,6 @@
 # Service (Störung bearbeiten) – Umsetzung und Test
 
-Team 14 · Aufgabe 3 · AP-42, AP-43, AP-44, AP-56, AP-60 · Phi Le · Stand 25.12.2026
+Team 14 · Aufgabe 3 · AP-42, AP-43, AP-44, AP-56, AP-60 · Phi Le · Stand 26.12.2026
 
 ## 1 Dateien
 
@@ -80,25 +80,26 @@ Beispielfall Beispiel Metallbau GmbH, Kundennummer 10427, Zelle GW-2026-0042, Ze
 | T7 | Formulargrenzen | Kundennummer 100000, Firma mit einem Zeichen, Adresse ohne @, Menge 21, Arbeitszeit 1441 | Formular lässt sich nicht absenden, mit 99999 geht es | 12.12.: bestanden, Startformular am 24.12. in der Tasklist noch einmal geprüft |
 | T8 | Slack mit Token | Störung melden und beheben | Alarm im Kanal, Antwort im selben Thread | 19.12.: bestanden, Nachweis im README, Abschnitt 7 |
 | T9 | echte E-Mail | eigene HTW-Adresse als Empfänger, Mail-Worker läuft | Mail kommt im Postfach an | 17.12.: bestanden, Nachweis im README, Abschnitt 8 |
-| T10 | Ende zu Ende mit dem Bot B2 | wie T3, Bot bestellt im Lieferantenportal | Bestellnummer und Liefertermin kommen vom Bot, Prozess endet ohne Eingriff von Hand am Bot-Task | 25.12.: Bot bestanden (LP-118598, Liefertermin 2026-12-29, Bild 1 und 2), danach wartet „Wareneingang bestätigen“. Der Weg von dort bis zum Ende lief mit denselben Werten auf einer zweiten Camunda, ein Durchgang am Stück ist noch offen |
+| T10 | Ende zu Ende mit dem Bot B2 | wie T3, Bot bestellt im Lieferantenportal | Bestellnummer und Liefertermin kommen vom Bot, Prozess endet ohne Eingriff von Hand am Bot-Task | 25.12.: bestanden, in einem Durchgang vom Startformular bis „Einsatz abgeschlossen“ (LP-488823, Liefertermin 2026-12-29, kein Incident). Alle Aufgaben liefen über die Tasklist, nur der Mail-Task wurde von Hand abgeschlossen |
 | T11 | zwei Bestellungen warten | GB-40 mit Menge 2, `gb-40` mit Menge 12 | der Bot bestellt beide nacheinander und beendet sich | 25.12.: bestanden, LP-387653 und LP-184005 |
 | T12 | keine Bestellung wartet | keine | der Bot meldet das im Log und beendet sich | 25.12.: bestanden |
 | T13 | Portal lehnt ab | Menge 99, über die REST-API gesetzt | Incident mit dem Text des Portals, der nächste Auftrag ist dran | 25.12.: bestanden |
 | T14 | Portal fehlt | Ordner `Lieferantenportal/` umbenannt | Incident nennt die fehlende Datei, nach dem Erhöhen der Retries bestellt der Bot | 25.12.: bestanden |
 | T15 | Camunda ist aus | Camunda Run beendet | klare Meldung im Log, der Bot beendet sich | 25.12.: bestanden |
+| T16 | Start im UiPath Assistant | GB-40, Menge 2, Störung über die REST-API angelegt | der veröffentlichte Bot bestellt, „Wareneingang bestätigen“ ist offen | 25.12.: bestanden, LP-369757, Liefertermin 2026-12-29, kein Incident |
 
-T10 bis T15 liefen am 25.12.2026 auf Windows mit UiPath Studio 26.0.194 und Camunda Run 7.23.0 (Java 21), gestartet über die Kommandozeile von UiPath.
+T10 bis T16 liefen am 25.12.2026 auf Windows mit UiPath Studio 26.0.194, Bot-Version 1.0.0 und Camunda Run 7.23.0 (Java 21). In T10 wurde der Bot in Studio gestartet, in T11 bis T15 über die Kommandozeile von UiPath und in T16 im Assistant. Bild 1 und 2 zeigen eine weitere Bestellung vom selben Tag (LP-118598).
 
-**Bild 1: Bestellung des Bots im Lieferantenportal (T10)**
+**Bild 1: Bestellung des Bots im Lieferantenportal**
 
 ![Bestellbestätigung im Lieferantenportal](StoerungBearbeiten_ErsatzteilBestellen_Lieferantenportal.png)
 
-**Bild 2: Bestellnummer und Liefertermin im Prozess (T10)**
+**Bild 2: Bestellnummer und Liefertermin im Prozess**
 
 ![Variablen des Prozesses im Cockpit](StoerungBearbeiten_ErsatzteilBestellen_Cockpit.png)
 
 ## 5 Stand der Prüfung
 
-Bestanden sind T1 bis T9 und T11 bis T15. In T1 bis T5 wurden alle 15 Elemente des Prozesses durchlaufen, in jeder Maske waren die Anzeigefelder gefüllt, und am Ende war kein Incident offen.
+Alle Testfälle T1 bis T16 sind bestanden. In T1 bis T5 wurden alle 15 Elemente des Prozesses durchlaufen, in jeder Maske waren die Anzeigefelder gefüllt, und am Ende war kein Incident offen.
 
-Offen ist in T10 der Durchgang am Stück vom Startformular bis „Einsatz abgeschlossen“. Der Start des Bots im UiPath Assistant und auf dem Mac ist nicht getestet.
+Auf dem Mac ist der Bot nicht getestet.
