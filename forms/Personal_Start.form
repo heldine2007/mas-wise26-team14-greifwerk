@@ -10,6 +10,7 @@
       "type": "number",
       "id": "Field_stellenId",
       "key": "stellenId",
+      "decimalDigits": 0,
       "validate": {
         "required": true,
         "min": 1000,
@@ -72,8 +73,8 @@
       "key": "qualifikation",
       "validate": {
         "required": true,
-        "minLength": 5,
-        "maxLength": 500
+        "minLength": 3,
+        "maxLength": 200
       }
     },
     {
@@ -84,7 +85,7 @@
       "validate": {
         "required": true,
         "minLength": 10,
-        "maxLength": 1000
+        "maxLength": 500
       }
     },
     {
