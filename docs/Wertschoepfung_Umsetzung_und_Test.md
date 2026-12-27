@@ -1,6 +1,6 @@
 # Wertschöpfung (Zelle einrichten) – Umsetzung und Test
 
-Team 14 · Aufgabe 3 · AP-39, AP-40, AP-41 · Tobias Meyer · Stand 22.12.2026
+Team 14 · Aufgabe 3 · AP-39, AP-40, AP-41 · Tobias Meyer · Stand 27.12.2026
 
 ## 1 Dateien
 
@@ -20,20 +20,20 @@ Die Skripte lesen zwei Umgebungsvariablen. Sie stehen nicht im Repository (READM
 
 | Variable | Pflicht | Inhalt |
 | --- | --- | --- |
-| `GITHUB_TOKEN` | ja | Personal Access Token (fine-grained) mit dem Recht „Issues: Read and write“ auf das Ziel-Repository |
+| `GITHUB_TOKEN` | ja | Personal Access Token vom Typ classic mit dem Recht `public_repo` (reicht für öffentliche Repositorys). Ein fine-grained Token geht nur mit dem Konto, dem das Repository gehört. Kurze Laufzeit wählen und den Token nach dem Test löschen |
 | `GITHUB_REPO` | nein | Ziel-Repository `owner/name`; ohne Angabe `heldine2007/mas-wise26-team14-greifwerk` |
 
 Die Variablen müssen gesetzt sein, **bevor** Camunda Run startet, und zwar in derselben Konsole:
 
 ```bat
 :: Windows (Eingabeaufforderung im Camunda-Run-Ordner)
-set GITHUB_TOKEN=github_pat_...
+set GITHUB_TOKEN=ghp_...
 start.bat
 ```
 
 ```bash
 # macOS / Linux
-export GITHUB_TOKEN=github_pat_...
+export GITHUB_TOKEN=ghp_...
 ./start.sh
 ```
 
@@ -70,7 +70,7 @@ Beispielfall wie in den Mockups: Auftrag A-2026-0153, Beispiel Metallbau GmbH, K
 
 | Nr. | Fall | Eingaben, die vom Hauptfall abweichen | Erwartung | Ergebnis |
 | --- | --- | --- | --- | --- |
-| T1 | Hauptfall Kauf | alle Prüfungen bestanden, Lieferung vollständig | Issue wird angelegt (Link in „Zelle auslegen“), Subprozess läuft durch, Issue ist danach mit Kommentar geschlossen, E-Mail-Task erreicht, „Schlussrechnung stellen“ erscheint, Prozess endet in „Zelle übergeben“ | 22.12.: Ablauf bestanden, Ende in „Zelle übergeben“, kein Incident, E-Mail-Task erreicht. GitHub-Teil nur gegen einen lokalen Nachbau der GitHub-API geprüft (Issue angelegt, Kommentar, geschlossen); der echte Aufruf mit Token steht aus |
+| T1 | Hauptfall Kauf | alle Prüfungen bestanden, Lieferung vollständig | Issue wird angelegt (Link in „Zelle auslegen“), Subprozess läuft durch, Issue ist danach mit Kommentar geschlossen, E-Mail-Task erreicht, „Schlussrechnung stellen“ erscheint, Prozess endet in „Zelle übergeben“ | 22.12.: Ablauf bestanden, Ende in „Zelle übergeben“, kein Incident, E-Mail-Task erreicht. GitHub-Teil nur gegen einen lokalen Nachbau der GitHub-API geprüft (Issue angelegt, Kommentar, geschlossen). 27.12.: bestanden mit der echten GitHub-API, Issue #1 angelegt, kommentiert und geschlossen, Ende in „Zelle übergeben“, kein Incident, siehe Bild 4 |
 | T2 | Miete | Vertragsart „Miete mit Service“, Preis 1490 | wie T1, aber ohne „Schlussrechnung stellen“ | 22.12.: bestanden |
 | T3 | Lieferung unvollständig | in „Wareneingang prüfen“ zuerst ohne Häkchen abschließen | „Wareneingang prüfen“ erscheint erneut; erst mit Häkchen geht es weiter zum Join; der Subprozess startet erst, wenn auch „Roboterprogramm erstellen und testen“ erledigt ist | 22.12.: bestanden |
 | T4 | Sicherheitsprüfung nicht bestanden | im Subprozess „Sicherheitsprüfung bestanden“ ohne Häkchen, Mängel eintragen | zurück zu „Roboterprogramm einspielen und einrichten“, dort sind die Mängel sichtbar; beim zweiten Mal bestanden geht es zum Probelauf | 22.12.: bestanden |
@@ -91,6 +91,10 @@ Beispielfall wie in den Mockups: Auftrag A-2026-0153, Beispiel Metallbau GmbH, K
 
 ![Hauptprozess Zelle einrichten im Cockpit](ZelleEinrichten_UebergabeprotokollSenden_Cockpit.png)
 
+**Bild 4: Vom Workflow angelegtes und geschlossenes Issue auf GitHub (T1, 27.12.)**
+
+![Issue 1 mit Auftragsdaten, Kommentar mit Inbetriebnahmedaten und Status geschlossen](ZelleEinrichten_GithubIssueAnlegen_Issue.png)
+
 ## 6 Änderungen gegenüber der Konzeption (Aufgabe 2)
 
 | Änderung | Grund |
@@ -110,4 +114,6 @@ Beispielfall wie in den Mockups: Auftrag A-2026-0153, Beispiel Metallbau GmbH, K
 
 Bestanden am 22.12.2026: Deployment mit 18 Ressourcen, T1 bis T8 (T1 ohne echten GitHub-Aufruf), jede Kante beider Modelle mindestens einmal durchlaufen, bpmnlint (recommended) ohne Befund. Die beiden Skripte liefen in Camunda auch gegen einen lokalen Nachbau der GitHub-API: Issue-Nummer und Link stehen in den Variablen, HTTP 401 und eine fehlende Verbindung brechen den Prozess nicht ab.
 
-Offen: der Aufruf der echten GitHub-API mit einem Token (AP-41) und eine echte Mail über den E-Mail-Worker.
+Bestanden am 27.12.2026: T1 mit der echten GitHub-API auf Camunda Run 7.23.0 mit Java 17 unter Windows, 18:29 bis 18:37 Uhr, alle Aufgaben in der Tasklist im Browser. Das Skript hat [Issue #1](https://github.com/heldine2007/mas-wise26-team14-greifwerk/issues/1) angelegt, der Status in „Zelle auslegen“ war „angelegt: Issue #1 in heldine2007/mas-wise26-team14-greifwerk“, nach dem Subprozess „geschlossen: Issue #1 mit Inbetriebnahmedaten“. Den E-Mail-Task haben wir dabei von Hand abgeschlossen (Abschnitt 4).
+
+Offen: eine echte Mail aus diesem Prozess über den E-Mail-Worker.

@@ -174,11 +174,14 @@ Für die Anbindung externer REST-Dienste (*openrouteservice*, *GitHub REST-API*,
 
 * **Skripte:** `githubIssueAnlegen.js` legt nach „Projekt planen“ ein Issue für das Roboterprogramm an (`POST /repos/{owner}/{repo}/issues`). `githubIssueSchliessen.js` schreibt am Ende des Subprozesses `InbetriebnahmeBeimKunden` die Inbetriebnahmedaten als Kommentar in das Issue und schließt es (`PATCH`)
 * **Ergebnis:** `githubIssueNummer`, `githubIssueUrl` und `githubIssueStatus`. Link und Status stehen in den Masken der Anwendungstechnik, `githubIssueStatus` geht nach dem Subprozess zurück an `ZelleEinrichten`
-* **Token:** steht nicht im Repository, sondern in der Umgebungsvariable `GITHUB_TOKEN` (Personal Access Token mit dem Recht „Issues: Read and write“). `GITHUB_REPO` (`owner/name`) ist optional, ohne Angabe gilt dieses Repository. Beide müssen gesetzt sein, bevor Camunda Run startet, wie bei Slack
+* **Token:** steht nicht im Repository, sondern in der Umgebungsvariable `GITHUB_TOKEN` (Personal Access Token vom Typ **classic** mit dem Recht `public_repo`). Ein fine-grained Token geht nur mit dem Konto, dem das Repository gehört, nicht für die übrigen Teammitglieder. `GITHUB_REPO` (`owner/name`) ist optional, ohne Angabe gilt dieses Repository. Beide müssen gesetzt sein, bevor Camunda Run startet, wie bei Slack
 * **Ohne Token oder ohne Netz** läuft der Prozess trotzdem bis zum Ende. In `githubIssueStatus` steht dann der Grund, zum Beispiel `nicht angelegt: Umgebungsvariable GITHUB_TOKEN fehlt`
 * **HTTP:** beide Skripte nutzen `java.net.http.HttpClient`, weil `java.net.URL` kein `PATCH` kann
 * **Deployment:** `ZelleEinrichten.bpmn` und unter **Include additional files** `InbetriebnahmeBeimKunden.bpmn`, die 14 Dateien `Zelle_*.form` und beide `github*.js` mitgeben, zusammen 18 Ressourcen
-* **Test:** Am 22.12.2026 lief `ZelleEinrichten` mit dem Subprozess auf Camunda Run 7.23.0 und Java 17 ohne Token bis zum Ende. Testfälle und Bilder stehen in [docs/Wertschoepfung_Umsetzung_und_Test.md](docs/Wertschoepfung_Umsetzung_und_Test.md), der Aufruf der echten GitHub-API mit Token steht noch aus
+* **Test:** Am 22.12.2026 lief `ZelleEinrichten` mit dem Subprozess auf Camunda Run 7.23.0 und Java 17 ohne Token bis zum Ende. Testfälle und Bilder stehen in [docs/Wertschoepfung_Umsetzung_und_Test.md](docs/Wertschoepfung_Umsetzung_und_Test.md)
+* **Nachweis:** Am 27.12.2026 hat `ZelleEinrichten` in diesem Repository das echte [Issue #1](https://github.com/heldine2007/mas-wise26-team14-greifwerk/issues/1) angelegt, nach „Bediener schulen“ mit den Inbetriebnahmedaten kommentiert und geschlossen
+
+![Vom Workflow angelegtes, kommentiertes und geschlossenes Issue](docs/ZelleEinrichten_GithubIssueAnlegen_Issue.png)
 
 ---
 
