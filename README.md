@@ -9,7 +9,7 @@ Dieses gemeinsame Git-Repository dient der Zusammenarbeit, Sicherung gemeinsamer
 Da kein zentraler Hochschul-Deployment-Server zur Verfügung steht, entwickelt und testet jedes Teammitglied lokal auf dem eigenen Rechner mit **Camunda Platform Run**. Um ein einheitliches technisches Grundverständnis sicherzustellen und Kompatibilitätsprobleme zu vermeiden, nutzt das gesamte Team verbindlich folgende Versionen:
 
 * **Workflow-Engine:** Camunda Platform Run **7.23.0**
-* **Java-Version:** Java **17** (LTS, z. B. Eclipse Temurin / OpenJDK 17)
+* **Java-Version:** Java **17** (LTS, z. B. Eclipse Temurin / OpenJDK 17) -> Verbindlich festgelegt für Integrationstest, Partnertest und Abgabe; mit Java 25 starten in Camunda 7.23 keine Prozesse mit JavaScript-Tasks.
 * **Modellierung:** Camunda Modeler **5.x** (mit aktiviertem `bpmnlint`)
 * **RPA-Umgebung:** UiPath Studio (ausgeführt auf dem Windows-PC von Tobias Meyer)
 
@@ -260,3 +260,33 @@ Am 17.12.2026 um 16:16 Uhr hat der Worker aus `StoerungBearbeiten` eine echte Ma
 **Mail im Postfach**
 
 ![Mail im Postfach mit demselben Betreff](docs/StoerungBearbeiten_LoesungSenden_Postfach.png)
+
+### Nachrichten-Events im Prozess `PersonalGewinnen` (Recruiting)
+
+Der Prozess `PersonalGewinnen` wartet an zwei Stellen auf eingehende Nachrichten (Intermediate Message Catch Events):
+1. **`Message_BewerbungEingegangen`** (nach dem User Task *Stellenausschreibung formulieren und veröffentlichen*)
+2. **`Message_VertragEingegangen`** (nach dem E-Mail-Task *Zusage an Bewerber senden*)
+
+#### Korrelation im Test (inkl. Schutz bei mehreren laufenden Instanzen)
+
+Warten zwei Prozessinstanzen gleichzeitig auf dieselbe Nachricht, lehnt Camunda einen Aufruf ohne Angabe der Instanz-ID mit dem Fehler `ENGINE-13031` ab. Im Test sollte die Nachricht daher immer gezielt an die jeweilige Prozessinstanz gesendet werden (`POST http://localhost:8080/engine-rest/message`):
+
+* **JSON-Payload (für `curl` oder Postman):**
+  ```json
+  {
+    "messageName": "Message_BewerbungEingegangen",
+    "processInstanceId": "<ID-der-laufenden-Prozessinstanz>"
+  }
+  ```
+
+* **Direkter Aufruf in der Windows PowerShell (für den Bewerbungseingang):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/engine-rest/message" -Method Post -ContentType "application/json" -Body '{"messageName":"Message_BewerbungEingegangen","processInstanceId":"<HIER_INSTANZ_ID_EINTRAGEN>"}'
+  ```
+
+* **Direkter Aufruf in der Windows PowerShell (für den unterschriebenen Arbeitsvertrag):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/engine-rest/message" -Method Post -ContentType "application/json" -Body '{"messageName":"Message_VertragEingegangen","processInstanceId":"<HIER_INSTANZ_ID_EINTRAGEN>"}'
+  ```
+
+*(Hinweis: Die `processInstanceId` lässt sich im **Camunda Cockpit** unter dem jeweiligen Prozess direkt aus der Spalte **Instance ID** ablesen.)*
