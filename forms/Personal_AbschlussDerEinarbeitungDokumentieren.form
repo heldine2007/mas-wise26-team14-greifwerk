@@ -7,8 +7,25 @@
     },
     { "label": "Personalnummer", "type": "textfield", "id": "OB6_1", "key": "personalNummer", "readonly": true },
     { "label": "Name des Bewerbers", "type": "textfield", "id": "OB6_2", "key": "bewerberName", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "OB6_3", "key": "abteilung", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB6_4", "key": "eintrittsDatum", "readonly": true },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "OB6_3",
+      "key": "abteilung",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "OB6_4", "key": "eintrittsDatum", "readonly": true },
     { "label": "Feedback zur Einarbeitung", "type": "textarea", "id": "OB6_5", "key": "einarbeitungFeedback", "readonly": true },
     { "subtype": "date", "dateLabel": "Wann ist die Einarbeitung abgeschlossen worden?", "type": "datetime", "id": "OB6_6", "key": "einarbeitungAbgeschlossenAm", "validate": { "required": true } },
     { "label": "Ist die Einarbeitung bestanden?", "type": "checkbox", "id": "OB6_7", "key": "einarbeitungBestanden" },

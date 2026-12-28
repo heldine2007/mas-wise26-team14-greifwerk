@@ -8,9 +8,37 @@
     { "label": "Name des Bewerbers", "type": "textfield", "id": "F4_1", "key": "bewerberName", "readonly": true },
     { "label": "E-Mail des Bewerbers", "type": "textfield", "id": "F4_2", "key": "bewerberEmail", "readonly": true },
     { "label": "Stellentitel", "type": "textfield", "id": "F4_3", "key": "stellenTitel", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "F4_4", "key": "abteilung", "readonly": true },
-    { "label": "Anstellungsart", "type": "textfield", "id": "F4_5", "key": "anstellungsArt", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F4_6", "key": "eintrittsDatum", "readonly": true },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "F4_4",
+      "key": "abteilung",
+      "readonly": true
+    },
+    {
+      "values": [
+        { "label": "Vollzeit", "value": "vollzeit" },
+        { "label": "Teilzeit", "value": "teilzeit" },
+        { "label": "Werkstudent", "value": "werkstudent" }
+      ],
+      "label": "Anstellungsart",
+      "type": "select",
+      "id": "F4_5",
+      "key": "anstellungsArt",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "F4_6", "key": "eintrittsDatum", "readonly": true },
     { "label": "Bruttojahresgehalt in Euro", "type": "number", "id": "F4_7", "key": "jahresgehaltEuro", "validate": { "required": true, "min": 1 } },
     { "label": "Probezeit in Monaten", "type": "number", "id": "F4_8", "key": "probezeitMonate", "validate": { "required": true, "min": 0, "max": 6 } },
     { "subtype": "date", "dateLabel": "Vertrag erstellt am", "type": "datetime", "id": "F4_9", "key": "vertragErstelltAm", "validate": { "required": true } }

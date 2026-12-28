@@ -7,8 +7,25 @@
     },
     { "label": "Name des Bewerbers", "type": "textfield", "id": "OB4_1", "key": "bewerberName", "readonly": true },
     { "label": "Stellentitel", "type": "textfield", "id": "OB4_2", "key": "stellenTitel", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "OB4_3", "key": "abteilung", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB4_4", "key": "eintrittsDatum", "readonly": true },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "OB4_3",
+      "key": "abteilung",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "OB4_4", "key": "eintrittsDatum", "readonly": true },
     { "subtype": "date", "dateLabel": "Begrüßung findet statt am", "type": "datetime", "id": "OB4_5", "key": "begruessungAm", "validate": { "required": true } },
     { "label": "War die Unterweisung erfolgreich?", "type": "checkbox", "id": "OB4_6", "key": "unterweisungErfolgt" }
   ],

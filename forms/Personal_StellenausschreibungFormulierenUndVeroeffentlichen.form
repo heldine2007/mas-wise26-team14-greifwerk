@@ -7,9 +7,37 @@
     },
     { "label": "Stellennummer", "type": "number", "id": "F1_1", "key": "stellenId", "readonly": true },
     { "label": "Stellentitel", "type": "textfield", "id": "F1_2", "key": "stellenTitel", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "F1_3", "key": "abteilung", "readonly": true },
-    { "label": "Anstellungsart", "type": "textfield", "id": "F1_4", "key": "anstellungsArt", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "F1_5", "key": "eintrittsDatum", "readonly": true },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "F1_3",
+      "key": "abteilung",
+      "readonly": true
+    },
+    {
+      "values": [
+        { "label": "Vollzeit", "value": "vollzeit" },
+        { "label": "Teilzeit", "value": "teilzeit" },
+        { "label": "Werkstudent", "value": "werkstudent" }
+      ],
+      "label": "Anstellungsart",
+      "type": "select",
+      "id": "F1_4",
+      "key": "anstellungsArt",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "F1_5", "key": "eintrittsDatum", "readonly": true },
     { "label": "Erforderliche Qualifikation(en)", "type": "textarea", "id": "F1_6", "key": "qualifikation", "readonly": true },
     { "label": "Aufgabenbeschreibung", "type": "textarea", "id": "F1_7", "key": "aufgabenBeschreibung", "readonly": true },
     { "label": "Dringende Besetzung?", "type": "checkbox", "id": "F1_8", "key": "dringend", "readonly": true },

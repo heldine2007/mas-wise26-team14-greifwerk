@@ -97,7 +97,7 @@
         <camunda:inputOutput>
           <camunda:inputParameter name="to">${bewerberEmail}</camunda:inputParameter>
           <camunda:inputParameter name="subject">Zusage und Arbeitsvertrag – ${stellenTitel} bei der Greifwerk GmbH</camunda:inputParameter>
-          <camunda:inputParameter name="mailText">Sehr geehrte(r) Frau/Herr ${bewerberName}, wir freuen uns, Ihnen eine Zusage für die Stelle als ${stellenTitel} ab dem ${eintrittsDatum} zu geben. Anbei erhalten Sie Ihren Arbeitsvertrag. Mit freundlichen Grüßen, Ihr Team der Greifwerk GmbH</camunda:inputParameter>
+          <camunda:inputParameter name="mailText">Sehr geehrte(r) Frau/Herr ${bewerberName}, wir freuen uns, Ihnen eine Zusage für die Stelle als ${stellenTitel} ab dem ${eintrittsDatum} zu geben. Alle Vertragsdetails werden Ihnen separat zugestellt. Mit freundlichen Grüßen, Ihr Team der Greifwerk GmbH</camunda:inputParameter>
         </camunda:inputOutput>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1r3pd2g</bpmn:incoming>

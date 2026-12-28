@@ -7,8 +7,25 @@
     },
     { "label": "Personalnummer", "type": "textfield", "id": "OB1_1", "key": "personalNummer", "readonly": true },
     { "label": "Name des Bewerbers", "type": "textfield", "id": "OB1_2", "key": "bewerberName", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "OB1_3", "key": "abteilung", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB1_4", "key": "eintrittsDatum", "readonly": true },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "OB1_3",
+      "key": "abteilung",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "OB1_4", "key": "eintrittsDatum", "readonly": true },
     { "label": "Steuernummer", "type": "textfield", "id": "OB1_5", "key": "steuerId", "validate": { "required": true } },
     { "label": "Sozialversicherungsnummer", "type": "textfield", "id": "OB1_6", "key": "sozialversicherungsNr", "validate": { "required": true } },
     { "label": "Auf Unterweisungen vorbereitet?", "type": "checkbox", "id": "OB1_7", "key": "unterweisungenVorbereitet" }

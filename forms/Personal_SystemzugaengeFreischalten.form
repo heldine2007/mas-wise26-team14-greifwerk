@@ -7,9 +7,26 @@
     },
     { "label": "Personalnummer", "type": "textfield", "id": "OB3_1", "key": "personalNummer", "readonly": true },
     { "label": "Name des Bewerbers", "type": "textfield", "id": "OB3_2", "key": "bewerberName", "readonly": true },
-    { "label": "Fachabteilung", "type": "textfield", "id": "OB3_3", "key": "abteilung", "readonly": true },
-    { "label": "Gewünschtes Eintrittsdatum", "type": "textfield", "id": "OB3_4", "key": "eintrittsDatum", "readonly": true },
-    { "label": "Firmen-E-Mail-Adresse", "type": "textfield", "id": "OB3_5", "key": "firmenEmail", "validate": { "required": true } },
+    {
+      "values": [
+        { "label": "Geschäftsführung", "value": "geschaeftsfuehrung" },
+        { "label": "Vertrieb", "value": "vertrieb" },
+        { "label": "Anwendungstechnik", "value": "anwendungstechnik" },
+        { "label": "Projektleitung", "value": "projektleitung" },
+        { "label": "Serviceleitung", "value": "serviceleitung" },
+        { "label": "Servicetechniker", "value": "servicetechniker" },
+        { "label": "Einkauf", "value": "einkauf" },
+        { "label": "Personal", "value": "personal" },
+        { "label": "Buchhaltung", "value": "buchhaltung" }
+      ],
+      "label": "Fachabteilung",
+      "type": "select",
+      "id": "OB3_3",
+      "key": "abteilung",
+      "readonly": true
+    },
+    { "subtype": "date", "dateLabel": "Gewünschtes Eintrittsdatum", "type": "datetime", "id": "OB3_4", "key": "eintrittsDatum", "readonly": true },
+    { "label": "Firmen-E-Mail-Adresse", "type": "textfield", "id": "OB3_5", "key": "firmenEmail", "validate": { "required": true, "validationType": "email" } },
     { "label": "Sind Systemzugänge aktiv?", "type": "checkbox", "id": "OB3_6", "key": "zugaengeAktiv" }
   ],
   "type": "default",
